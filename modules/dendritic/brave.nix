@@ -112,6 +112,9 @@ _:
       policiesJson = builtins.toJSON policies;
     in
     {
+      # nixpkgs now ships its own programs.brave module; ours owns the namespace.
+      disabledModules = [ "programs/brave.nix" ];
+
       options.programs.brave = {
         enable = lib.mkEnableOption "Brave browser with declarative privacy configuration";
 
