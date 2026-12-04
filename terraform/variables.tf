@@ -164,9 +164,9 @@ variable "vpn_gateway_configured" {
 }
 
 variable "vpn_gateway_name" {
-  description = "Name of the VPN gateway in OPNsense (created manually after interface assignment)"
+  description = "IPv4 VPN gateway group in OPNsense (Mullvad A tier 1, B tier 2, no WAN; created in UI)"
   type        = string
-  default     = "Mullvad_VPNV4"
+  default     = "Mullvad_Failover_V4"
 }
 
 variable "wan_gateway_name" {
@@ -176,9 +176,9 @@ variable "wan_gateway_name" {
 }
 
 variable "vpn6_gateway_name" {
-  description = "Name of the IPv6 VPN gateway in OPNsense (created via API, not Terraform)"
+  description = "IPv6 VPN gateway group in OPNsense (Mullvad A tier 1, B tier 2, no WAN; created in UI)"
   type        = string
-  default     = "Mullvad_VPNV6"
+  default     = "Mullvad_Failover_V6"
 }
 
 variable "wan6_gateway_name" {

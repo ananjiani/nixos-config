@@ -79,7 +79,7 @@ Single points of failure that report "healthy" regardless of real state. Health 
 - [x] Route LAN IPv6 through Mullvad (peer `::/0`, IPv6 gateway, rule, NAT66) and keep exempt hosts exempt via MAC aliases.
 - [x] Add a kill switch (`NO_WAN_EGRESS` tag + WAN block) covering IPv4 and IPv6, plus a LAN/guest backstop block in case a VPN rule is skipped. Tested with the peer disabled and with both VPN gateways forced down: protected IPv4 and IPv6 blocked, nothing routed to WAN.
 - [x] Put local-destination rules before the VPN-exempt rules (IPv4 and IPv6), so exempt devices' local traffic isn't forced out WAN.
-- [ ] Add a second Mullvad tunnel on a different relay/provider and a VPN-only gateway group (primary + backup, no WAN member). Enable gateway monitoring on both through the tunnel.
+- [x] Add a second Mullvad tunnel on a different relay/provider and a VPN-only gateway group (primary + backup, no WAN member). Enable gateway monitoring on both through the tunnel. Tested: A down → B took over in ~33s; both down → blocked, 0 leaks; restored → back on A.
 - [ ] Alert on `opnsense_wireguard_peer_status != 1` and on a single tunnel gateway being down, so failover is visible.
 - [ ] Add a Gatus check on erebor that resolves a public name through AdGuard over Tailscale and notifies erebor's ntfy directly.
 - [ ] Fix the Loki gateway 502.

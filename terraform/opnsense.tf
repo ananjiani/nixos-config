@@ -15,6 +15,15 @@
 # 3. System > Gateways > Add: Create Mullvad_VPNV4 gateway pointing to WAN_MULLVAD
 # 4. System > Gateways > Add: Mullvad_VPNV6 on WAN_MULLVAD, IPv6, address = the
 #    other address in the tunnel's IPv6 /127 pair (created via API 2026-12-04)
+# 5. Backup tunnel (wg1, assigned as opt5 / WAN_MULLVAD_B), gateways created via API:
+#    Mullvad_B_VPNV4 10.74.127.54 (far gateway), Mullvad_B_VPNV6 = other half of /127
+# 6. All four VPN gateways have monitoring ON with distinct monitor IPs that are
+#    only reachable through their own tunnel (each gets a host route):
+#    A: 9.9.9.10 / 2620:fe::10   B: 149.112.112.10 / 2620:fe::fe:10
+#    Don't reuse these anywhere else.
+# 7. System > Gateways > Group: Mullvad_Failover_V4 / _V6 = A tier 1, B tier 2,
+#    every other gateway (incl. WAN) Never, trigger Member down. No WAN, ever:
+#    if both tunnels die, traffic stops (kill switch) instead of leaking.
 
 locals {
   # Set on every VPN-routed rule; vpn_kill_switch drops anything with it on WAN
@@ -43,6 +52,32 @@ resource "opnsense_wireguard_server" "mullvad" {
   mtu            = 1420        # WireGuard overhead is ~60-80 bytes (1500 - 80 = 1420)
   disable_routes = true        # Required for policy-based routing
   gateway        = "10.64.0.1" # Mullvad_VPNV4 gateway (OPNsense > System > Gateways)
+}
+
+# Backup tunnel on a different relay/provider. Same shape as above; its own
+# Mullvad key (device slot), port, interface (wg1) and gateways. Gateway
+# groups (A tier 1, B tier 2, no WAN) are created in the UI.
+resource "opnsense_wireguard_client" "mullvad_peer_b" {
+  name           = "mullvad-server-b"
+  enabled        = true
+  public_key     = data.vault_kv_secret_v2.mullvad_b.data["server_pubkey"]
+  tunnel_address = ["0.0.0.0/0", "::/0"]
+  server_address = data.vault_kv_secret_v2.mullvad_b.data["server"]
+  server_port    = 51820
+  keep_alive     = 25
+}
+
+resource "opnsense_wireguard_server" "mullvad_b" {
+  name           = "mullvad-b"
+  enabled        = true
+  private_key    = data.vault_kv_secret_v2.mullvad_b.data["private_key"]
+  public_key     = data.vault_kv_secret_v2.mullvad_b.data["public_key"]
+  tunnel_address = [for a in split(",", data.vault_kv_secret_v2.mullvad_b.data["address"]) : replace(trimspace(a), "/128", "/127")]
+  peers          = [opnsense_wireguard_client.mullvad_peer_b.id]
+  port           = 51821
+  mtu            = 1420
+  disable_routes = true
+  gateway        = "10.74.127.54" # Arbitrary unique next hop (tunnel IP - 1); Mullvad_B_VPNV4
 }
 
 # =============================================================================
@@ -854,6 +889,8 @@ resource "opnsense_firewall_filter" "vpn_allow_inbound" {
 #   Translation/target: 10.72.129.112 (Mullvad tunnel IP)
 # IPv6 (Firewall → Automation → Source NAT, created via API 2026-12-04):
 #   Interface: VPN, IPv6, Source: lan, Translation/target: tunnel IPv6 address
+# Backup tunnel: same three rules (LAN v4, Guest v4, LAN v6) on opt5 with tunnel B's
+#   addresses ("... to WireGuard VPN B").
 #
 # resource "opnsense_firewall_nat" "lan_to_vpn" {
 #   count       = var.vpn_gateway_configured ? 1 : 0
