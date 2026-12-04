@@ -83,7 +83,12 @@
   #
   # systemd.mounts, not fileSystems: the automount units fileSystems
   # generates do not support reload, which rolls back deploy-rs activations.
-  boot.supportedFilesystems = [ "nfs" ];
+  boot = {
+    # The fork's steammachine/kernel.nix still points at the pre-jovianPackages
+    # name; drop this once it uses pkgs.jovianPackages.linuxPackages itself.
+    kernelPackages = pkgs.jovianPackages.linuxPackages or pkgs.linuxPackages_jovian;
+    supportedFilesystems = [ "nfs" ];
+  };
 
   systemd = {
     mounts = [
