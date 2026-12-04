@@ -41,6 +41,11 @@
       # Only read by the protonPackage default, which gaming.nix overrides.
       inputs.proton-ge-nix.follows = "";
     };
+    # Linux WoW launcher; gaming.nix patches it to leave nix-warcraft's addons alone.
+    lightforge = {
+      url = "github:LightforgeProject/lightforge";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     emacs-overlay.url = "github:nix-community/emacs-overlay";
     doom-config = {
       url = "github:ananjiani/doom-emacs";
@@ -806,7 +811,10 @@
             trim-trailing-whitespace = {
               enable = true;
               # Unified patches use a single-space marker for blank context lines.
-              excludes = [ "^modules/home/dev/herdr/remote-file-paste\\.patch$" ];
+              excludes = [
+                "^modules/home/dev/herdr/remote-file-paste\\.patch$"
+                "^pkgs/lightforge/.*\\.patch$"
+              ];
             };
 
             flake-checker.enable = true;
