@@ -271,7 +271,7 @@ let
             ;;
         esac
         if ! curl --config /run/secrets/desktop-ntfy-curl-config \
-          -fsS -o /dev/null --max-time 15 \
+          -fsS -o /dev/null --max-time 15 --retry 3 --retry-delay 10 \
           -H "Title: $title" \
           -H "Tags: $tags" \
           -H "Priority: $priority" \
@@ -315,12 +315,12 @@ let
         exit 0
       fi
 
-      if [ "$(read_file "$STATE/pending")" = "$sha" ]; then
-        :
-      else
-        printf '%s\n' "$sha" >"$STATE/pending"
+      # pending-since marks the oldest undeployed release, not the newest SHA:
+      # main moves daily, so resetting it per SHA kept the >24h alert silent.
+      if [ -z "$(read_file "$STATE/pending-since")" ]; then
         now >"$STATE/pending-since"
       fi
+      printf '%s\n' "$sha" >"$STATE/pending"
       now >"$STATE/last-attempt"
 
       # NixCI suite must be green for this exact main SHA before WOL/deploy:
