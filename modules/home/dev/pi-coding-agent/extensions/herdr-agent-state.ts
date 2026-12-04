@@ -206,12 +206,26 @@ export default function (pi) {
   let lastState: AgentState | undefined;
   let lastMessage: string | undefined;
   let rootSession = false;
+  // Local edit: background subagents (pi-subagents) and processes (pi-processes)
+  // keep the pane "working" after the main turn settles.
+  const runningSubagents = new Set<string>();
+  let liveProcesses = 0;
+
+  function refreshProcesses() {
+    pi.events.emit("processes:request:list", {
+      reply: (list) => {
+        liveProcesses = (list ?? []).filter((p) =>
+          ["running", "terminating", "terminate_timeout"].includes(p?.status),
+        ).length;
+      },
+    });
+  }
 
   function desiredState() {
     if (blockedCount > 0) {
       return { state: "blocked" as const, message: blockedMessage };
     }
-    if (agentActive) {
+    if (agentActive || runningSubagents.size > 0 || liveProcesses > 0) {
       return { state: "working" as const, message: undefined };
     }
     return { state: "idle" as const, message: undefined };
@@ -245,6 +259,28 @@ export default function (pi) {
     publishState();
   });
 
+  pi.events.on("subagents:started", (info) => {
+    if (!rootSession || !info?.id) return;
+    runningSubagents.add(info.id);
+    publishState();
+  });
+  for (const channel of ["subagents:completed", "subagents:failed"]) {
+    pi.events.on(channel, (info) => {
+      if (!rootSession || !info?.id) return;
+      runningSubagents.delete(info.id);
+      publishState();
+    });
+  }
+  pi.events.on("subagents:disposed", () => {
+    runningSubagents.clear();
+    publishState();
+  });
+  pi.events.on("processes:changed", () => {
+    if (!rootSession) return;
+    refreshProcesses();
+    publishState();
+  });
+
   pi.on("session_start", async (event, ctx) => {
     if (ctx?.hasUI !== true) {
       return;
@@ -254,6 +290,7 @@ export default function (pi) {
     await reportSession(event?.reason);
     // A reload can replace this extension mid-run without emitting another agent_start.
     agentActive = ctx?.isIdle?.() === false;
+    refreshProcesses();
     publishState(true);
   });
 
