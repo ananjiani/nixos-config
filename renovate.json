@@ -67,11 +67,12 @@
       "labels": ["dependencies", "automated", "manual-upgrade-required"]
     },
     {
-      "description": "Keep Nix lock maintenance on its own up-to-date branch",
+      "description": "Keep Nix lock maintenance on its own up-to-date branch, ahead of other updates so the PR hourly/concurrent limits never starve it",
       "matchManagers": ["nix"],
       "matchUpdateTypes": ["lockFileMaintenance"],
       "branchTopic": "nix-lock-file-maintenance",
-      "rebaseWhen": "behind-base-branch"
+      "rebaseWhen": "behind-base-branch",
+      "prPriority": 10
     },
     {
       "description": "Postgres major upgrades require pg_dump/restore - never automerge",
