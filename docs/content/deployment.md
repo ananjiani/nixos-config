@@ -54,11 +54,18 @@ Operator guide for how code reaches hosts. Rationale lives in
 | Comin NixCI gate (6 SOPS servers) | After eval, confirm `build` only if the output is not already local; confirm `deploy` for every actual activation, including local-ready outputs. NixCI green + root narinfo (or cache down). Not a full-closure guarantee. | Blanket `comin confirmation accept`; Codeberg/Buildbot status |
 | deploy-rs via Aragorn | Nightly activity-aware desktop deploy; manual recovery path for servers | Routine server convergence |
 
-Required PR checks: every NixCI context for the flake — `configure`, `show x86_64-linux`, and one `build <flake attribute>` per built output (22 at the time of writing). The exact live list is the set of Codeberg commit-status contexts that do not start with `buildbot/` or `operator/` and contain no `/`. Never use a wildcard pattern: Forgejo glob protection passes once already-published statuses are green and does not wait for missing jobs, so a partially published suite merges prematurely.
+Required PR check: the single `NixCI` commit status. Since 2026-12-04 NixCI
+publishes one aggregate status per commit instead of `configure`,
+`show x86_64-linux`, and one `build <flake attribute>` context per output. It
+goes `pending` when the suite starts and `success` only when every run passes,
+so adding or removing flake outputs needs no protection change.
 
 Buildbot no longer builds this repo; it only serves private projects on the LAN Forgejo (`git.dimensiondoor.xyz`).
 
-When you add a flake check/package/devShell output, NixCI publishes a new `build <attribute>` context on the next run. Add it to the required list or it merges ungated; if you remove an output, remove its context or every merge stays pending. Update the protection with the pipeline below after the merge that adds or removes outputs:
+If NixCI ever goes back to per-output contexts, every merge stays pending.
+Rebuild the required list from a fully green `main` SHA. Never use a wildcard
+pattern: Forgejo glob protection passes once already-published statuses are
+green and does not wait for missing jobs.
 
 ```bash
 sha=$(git ls-remote origin refs/heads/main | cut -f1)
@@ -71,8 +78,6 @@ tea api "repos/ananjiani/infra/commits/$sha/status" \
   | tea api -X PATCH repos/ananjiani/infra/branch_protections/main --data @-
 ```
 
-Run it on a fully green `main` SHA so the published context set is complete.
-
 `buildbot/nix-eval` is **not** required. A warning there can mean eval
 succeeded with warnings. Do not block a merge on eval alone.
 
@@ -80,7 +85,7 @@ succeeded with warnings. Do not block a merge on eval alone.
 
 1. Push a feature branch.
 2. Open a PR to `main`.
-3. Wait for all NixCI `build <attribute>` contexts (plus `configure` and `show x86_64-linux`) to succeed on the PR head. The separate Attic upload may still be finishing.
+3. Wait for the `NixCI` status to succeed on the PR head. The separate Attic upload may still be finishing.
 4. Squash-merge. An outdated PR can still merge without conflicts after that required head check passes.
 5. NixCI checks the new squash commit on `main`. That SHA is what hosts consume — not the old PR head.
 6. Servers: Comin polls (~1 minute) and evaluates. The six SOPS servers wait for the NixCI gate before build (if the output is not already local) and before deploy; Denethor builds immediately. Then switch (or test).
@@ -96,7 +101,7 @@ abandonment, then recreate it from current `main` before reuse.
 1. Make sure you have console or remote-reboot access outside SSH. A bad test can break the network.
 2. Create a feature branch from current `main`.
 3. Open a PR from the feature branch to `testing-<hostname>`.
-4. Wait for all required NixCI contexts, then fast-forward merge into the testing branch. Choose FF-only for `testing-*` even though the repo default is squash.
+4. Wait for the `NixCI` status, then fast-forward merge into the testing branch. Choose FF-only for `testing-*` even though the repo default is squash.
 5. That host's Comin uses operation **`test`** (temporary activation). Other hosts ignore the branch.
 6. Verify behavior on that host.
 7. If bad, reboot to the previous persistent `main` generation. Fix or abandon the testing branch.
