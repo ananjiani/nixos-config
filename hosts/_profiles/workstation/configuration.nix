@@ -101,7 +101,12 @@
       # No explicit routing domains — Tailscale's ~. catch-all (DefaultRoute)
       # handles both .lan and dimensiondoor.xyz via Headscale split-DNS, which
       # points both to AdGuard on Tailscale IPs (reachable on-LAN and off-LAN).
-      fallbackDns = [ "192.168.1.1" ];
+      # AdGuard nodes, never the router or a public resolver (see base.nix)
+      fallbackDns = [
+        "192.168.1.53"
+        "192.168.1.27"
+        "192.168.1.21"
+      ];
     };
     pcscd.enable = true;
   };

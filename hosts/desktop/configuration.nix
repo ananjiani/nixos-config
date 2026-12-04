@@ -342,7 +342,8 @@ in
     # vs. must-exclude-tunnel-reachable).
     privacy.mullvadCustomDns = [
       "192.168.1.53" # AdGuard HA VIP
-      "192.168.1.1" # OPNsense router (AdGuard upstream)
+      "192.168.1.27" # theoden AdGuard
+      "192.168.1.21" # boromir AdGuard
     ];
   };
 
