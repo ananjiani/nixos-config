@@ -997,6 +997,26 @@
         "type": "github"
       }
     },
+    "lightforge": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795798748,
+        "narHash": "sha256-70FB5NwCUClE52Ov1YMGK7m7Br5VMGeE9dvh7FXXKyo=",
+        "owner": "LightforgeProject",
+        "repo": "lightforge",
+        "rev": "0a9cde5c088a025745e82f7f3163ceb67831bf7d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "LightforgeProject",
+        "repo": "lightforge",
+        "type": "github"
+      }
+    },
     "llm-agents": {
       "inputs": {
         "bun2nix": "bun2nix",
@@ -1915,6 +1935,7 @@
         "home-manager-unstable": "home-manager-unstable",
         "import-tree": "import-tree",
         "jovian-fremont": "jovian-fremont",
+        "lightforge": "lightforge",
         "llm-agents": "llm-agents",
         "mkdocs-flake": "mkdocs-flake",
         "niri": "niri",

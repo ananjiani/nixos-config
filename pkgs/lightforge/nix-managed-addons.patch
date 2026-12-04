@@ -1,0 +1,208 @@
+diff --git a/crates/core/src/addons/install.rs b/crates/core/src/addons/install.rs
+index cdf0439..ecf8adf 100644
+--- a/crates/core/src/addons/install.rs
++++ b/crates/core/src/addons/install.rs
+@@ -335,6 +335,12 @@ fn extract_within(
+         return Err(InstallError::NoAddonFolders);
+     }
+ 
++    // nix-warcraft would put its own copy back on the next activation.
++    let nix = super::nix_managed(addons_dir);
++    if let Some(folder) = folders.iter().find(|f| nix.contains(&f.to_lowercase())) {
++        return Err(InstallError::NixManaged(folder.clone()));
++    }
++
+     // A retired folder must be one plain name inside `AddOns` too.
+     for folder in retire {
+         if Path::new(folder).components().count() != 1 || safe_relative(Path::new(folder)).is_none() {
+@@ -476,10 +482,15 @@ pub fn remove(
+ /// path check is a second lock on "only what we installed".
+ pub fn delete_folders(addons_dir: &Path, folders: &[String]) -> Result<Vec<String>, InstallError> {
+     let mut removed = Vec::new();
++    let nix = super::nix_managed(addons_dir);
+     for folder in folders {
+         if safe_relative(Path::new(folder)).is_none() {
+             return Err(InstallError::UnsafePath(folder.clone()));
+         }
++        // Moved to Nix since Lightforge installed it: Nix's copy stays.
++        if nix.contains(&folder.to_lowercase()) {
++            continue;
++        }
+         let target = addons_dir.join(folder);
+         match std::fs::remove_dir_all(&target) {
+             Ok(()) => removed.push(folder.clone()),
+@@ -530,6 +541,9 @@ pub enum InstallError {
+     #[error("the package contains no addon folders")]
+     NoAddonFolders,
+ 
++    #[error("{0} is managed by Nix, so Lightforge will not replace it")]
++    NixManaged(String),
++
+     #[error("{0} was not installed by Lightforge, so it will not be removed")]
+     NotTracked(String),
+ 
+@@ -647,6 +661,33 @@ mod tests {
+         dir
+     }
+ 
++    #[test]
++    fn a_folder_nix_manages_is_never_replaced() {
++        let dir = tmpdir("nix-managed");
++        std::fs::create_dir_all(dir.join("Syndicator")).unwrap();
++        std::fs::write(dir.join("Syndicator/patched.lua"), b"-- nix").unwrap();
++        std::fs::write(dir.join(".nix-wow-managed-addons"), b"Syndicator\n").unwrap();
++        let package = zip_with(&[("syndicator/Syndicator.toc", b"## Title: Syndicator")]);
++
++        let err = extract(Cursor::new(&package), &dir, &[]).unwrap_err();
++
++        assert!(matches!(err, InstallError::NixManaged(ref f) if f == "syndicator"), "{err}");
++        assert!(dir.join("Syndicator/patched.lua").is_file());
++    }
++
++    #[test]
++    fn removing_leaves_a_folder_nix_now_manages() {
++        let dir = tmpdir("nix-remove");
++        std::fs::create_dir_all(dir.join("Pawn")).unwrap();
++        std::fs::create_dir_all(dir.join("Mine")).unwrap();
++        std::fs::write(dir.join(".nix-wow-managed-addons"), b"Pawn\n").unwrap();
++
++        let removed = delete_folders(&dir, &["Pawn".to_owned(), "Mine".to_owned()]).unwrap();
++
++        assert_eq!(removed, ["Mine"]);
++        assert!(dir.join("Pawn").is_dir());
++    }
++
+     #[test]
+     fn a_multi_folder_package_installs_every_folder() {
+         // BigWigs ships eleven folders in one zip; one folder is the exception.
+diff --git a/crates/core/src/addons/manage/adopt.rs b/crates/core/src/addons/manage/adopt.rs
+index ff2bb6d..305cbfc 100644
+--- a/crates/core/src/addons/manage/adopt.rs
++++ b/crates/core/src/addons/manage/adopt.rs
+@@ -39,6 +39,10 @@ pub async fn adopt(
+         .map(|addon| addon.folder)
+         .collect();
+ 
++    // nix-warcraft's folders count as claimed: never fingerprinted, never taken.
++    let nix = crate::addons::nix_managed(&options.addons_dir);
++    claimed.extend(present.iter().filter(|f| nix.contains(&f.to_lowercase())).cloned());
++
+     // Fingerprint to folder, to read the catalog's answer back.
+     let mut by_print: std::collections::BTreeMap<u32, String> = Default::default();
+     for folder in present.iter().filter(|f| !claimed.contains(*f)) {
+diff --git a/crates/core/src/addons/mod.rs b/crates/core/src/addons/mod.rs
+index d6f4e19..484c609 100644
+--- a/crates/core/src/addons/mod.rs
++++ b/crates/core/src/addons/mod.rs
+@@ -37,6 +37,18 @@ use serde::{Deserialize, Serialize};
+ 
+ use crate::product::ProductCode;
+ 
++/// Folders nix-warcraft owns in `addons_dir`, lowercased. It lists them in
++/// `.nix-wow-managed-addons` and resets them on every activation, so
++/// Lightforge must neither adopt nor replace them.
++pub fn nix_managed(addons_dir: &Path) -> std::collections::BTreeSet<String> {
++    std::fs::read_to_string(addons_dir.join(".nix-wow-managed-addons"))
++        .unwrap_or_default()
++        .lines()
++        .map(|line| line.trim().to_lowercase())
++        .filter(|line| !line.is_empty())
++        .collect()
++}
++
+ /// Which builds of an addon are acceptable: a **floor, not a filter**, as in
+ /// WoWUp. [`Channel::Alpha`] allows alphas, and the newest acceptable build
+ /// still wins. Only CurseForge and GitHub publish pre-releases.
+diff --git a/crates/launcher-gui/src/addonwork.rs b/crates/launcher-gui/src/addonwork.rs
+index 30b0ec5..96f2122 100644
+--- a/crates/launcher-gui/src/addonwork.rs
++++ b/crates/launcher-gui/src/addonwork.rs
+@@ -32,6 +32,8 @@ pub struct Row {
+     pub child_of: Option<String>,
+     /// The game client would call it out of date; see `addons::Client`.
+     pub out_of_date: bool,
++    /// nix-warcraft owns it: shown, never adopted or replaced.
++    pub nix: bool,
+     /// Required addons that are not installed, by folder name.
+     pub missing: Vec<String>,
+ }
+@@ -129,10 +131,16 @@ pub async fn list(layout: Layout, code: ProductCode) -> Listing {
+             .filter(|record| record.folders.iter().any(|f| present.contains(f.as_str())))
+             .count();
+ 
++        let nix = addons::nix_managed(&dir);
++        let mut rows = rows_from(&installed, &ledger);
++        for row in &mut rows {
++            row.nix = nix.contains(&row.folder.to_lowercase());
++        }
++
+         Listing {
+             managed,
+             stale: ledger.addons.len() - managed,
+-            rows: rows_from(&installed, &ledger),
++            rows,
+             dir,
+             problem,
+             shared: ledger.shared_folders(),
+@@ -168,6 +176,7 @@ pub fn rows_from(installed: &[Installed], ledger: &Ledger) -> Vec<Row> {
+             let known = owner.get(addon.folder.as_str());
+             Row {
+                 out_of_date: addon.out_of_date,
++                nix: false,
+                 missing: missing.iter().filter(|(folder, _)| *folder == addon.folder).map(|(_, dep)| dep.clone()).collect(),
+                 folder: addon.folder.clone(),
+                 title: addon.title.clone().unwrap_or_else(|| addon.folder.clone()),
+diff --git a/crates/launcher-gui/src/view/addons/mine.rs b/crates/launcher-gui/src/view/addons/mine.rs
+index c0be5a9..6d3e6c8 100644
+--- a/crates/launcher-gui/src/view/addons/mine.rs
++++ b/crates/launcher-gui/src/view/addons/mine.rs
+@@ -14,7 +14,7 @@ impl Lightforge {
+             .addons
+             .rows
+             .iter()
+-            .filter(|row| row.managed.is_none() && row.child_of.is_none())
++            .filter(|row| row.managed.is_none() && row.child_of.is_none() && !row.nix)
+             .count();
+ 
+         if unmanaged > 0 {
+@@ -202,6 +202,7 @@ impl Lightforge {
+                 match (&addon.managed, extra) {
+                     (Some(m), 0) => format!("{} · managed", m.provider),
+                     (Some(m), n) => format!("{} · managed · +{n} folders", m.provider),
++                    (None, _) if addon.nix => "managed by Nix".to_owned(),
+                     (None, _) => "installed by hand".to_owned(),
+                 },
+                 theme::CAPTION,
+diff --git a/flake.lock b/flake.lock
+new file mode 100644
+index 0000000..a248e23
+--- /dev/null
++++ b/flake.lock
+@@ -0,0 +1,27 @@
++{
++  "nodes": {
++    "nixpkgs": {
++      "locked": {
++        "lastModified": 1796087880,
++        "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
++        "owner": "NixOS",
++        "repo": "nixpkgs",
++        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
++        "type": "github"
++      },
++      "original": {
++        "owner": "NixOS",
++        "ref": "nixos-unstable",
++        "repo": "nixpkgs",
++        "type": "github"
++      }
++    },
++    "root": {
++      "inputs": {
++        "nixpkgs": "nixpkgs"
++      }
++    }
++  },
++  "root": "root",
++  "version": 7
++}

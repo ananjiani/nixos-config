@@ -448,6 +448,19 @@ _:
             '';
           });
 
+      # Lightforge manages hand-installed addons; the patch keeps it off the folders
+      # nix-warcraft lists in .nix-wow-managed-addons (no adopt, replace or remove).
+      # It is written against the locked rev: a lightforge bump that breaks it fails CI.
+      lightforge =
+        let
+          lf = inputs.lightforge.packages.${pkgs.stdenv.hostPlatform.system};
+        in
+        lf.lightforge.override {
+          lightforge-unwrapped = lf.lightforge-unwrapped.overrideAttrs (old: {
+            patches = (old.patches or [ ]) ++ [ ../../pkgs/lightforge/nix-managed-addons.patch ];
+          });
+        };
+
       # nix-warcraft's launchers read this to find a runtime outside ~/.local/share/Steam.
       wowRuntimeEnv = lib.optionalAttrs (cfg.wowForever.enable && cfg.wowForever.steamRuntime != null) {
         STEAM_RUNTIME_ENTRY_POINT = cfg.wowForever.steamRuntime;
@@ -562,14 +575,16 @@ _:
           }
           // wowRuntimeEnv;
 
-          # Skip Mullvad like the other game launchers. Aliases, not wrappers: the
-          # upstream launchers live inside nix-warcraft and can't be shadowed by name.
+          # Skip Mullvad like the other game launchers, with the same vkd3d fix as the
+          # desktop entries below. Aliases, not wrappers: the upstream launchers live
+          # inside their packages and can't be shadowed by name.
           shellAliases = lib.mkIf cfg.wowForever.enable (
             lib.genAttrs [
               "wow-battlenet"
               "wow-battlenet-install"
               "wow-forever"
-            ] (cmd: "/run/wrappers/bin/mullvad-exclude ${cmd}")
+              "lightforge-gui"
+            ] (cmd: "env VKD3D_CONFIG=single_queue /run/wrappers/bin/mullvad-exclude ${cmd}")
           );
 
           packages =
@@ -597,6 +612,9 @@ _:
               boilr
               protonup-qt
             ]
+            ++ lib.optionals cfg.wowForever.enable [
+              lightforge
+            ]
             ++ lib.optionals cfg.octowow.enable [
               octowow
             ]
@@ -612,6 +630,16 @@ _:
         xdg.desktopEntries = lib.mkIf cfg.wowForever.enable {
           bnet.exec = lib.mkForce "env VKD3D_CONFIG=single_queue /run/wrappers/bin/mullvad-exclude wow-battlenet --disable-gpu";
           wow-forever.exec = lib.mkForce "env VKD3D_CONFIG=single_queue /run/wrappers/bin/mullvad-exclude wow-forever";
+          # Same id as the package's entry, so this one shadows it. The game inherits
+          # Lightforge's environment, Mullvad exclusion included.
+          "pro.tuxcore.Lightforge" = {
+            name = "Lightforge";
+            genericName = "Battle.net Games Launcher";
+            exec = "env VKD3D_CONFIG=single_queue /run/wrappers/bin/mullvad-exclude lightforge-gui";
+            icon = "pro.tuxcore.Lightforge";
+            categories = [ "Game" ];
+            settings.StartupWMClass = "pro.tuxcore.Lightforge";
+          };
         };
 
         # Syncthing for game save sync (Desktop ↔ Deck ↔ theoden)
