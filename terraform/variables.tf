@@ -175,6 +175,18 @@ variable "wan_gateway_name" {
   default     = "WAN_DHCP"
 }
 
+variable "vpn6_gateway_name" {
+  description = "Name of the IPv6 VPN gateway in OPNsense (created via API, not Terraform)"
+  type        = string
+  default     = "Mullvad_VPNV6"
+}
+
+variable "wan6_gateway_name" {
+  description = "Name of the IPv6 WAN gateway in OPNsense"
+  type        = string
+  default     = "WAN_DHCP6"
+}
+
 # =============================================================================
 # Proxmox Configuration
 # =============================================================================

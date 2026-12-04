@@ -365,6 +365,35 @@ resource "opnsense_firewall_filter" "guest_to_internet" {
   source_routing = {
     gateway = var.vpn_gateway_configured ? var.vpn_gateway_name : ""
   }
+
+  internal_tagging = {
+    set_local = var.vpn_gateway_configured ? local.vpn_kill_switch_tag : ""
+  }
+}
+
+# Backstop: see lan_vpn_backstop in opnsense.tf
+resource "opnsense_firewall_filter" "guest_vpn_backstop" {
+  count       = var.vlan_interfaces_configured && var.vpn_gateway_configured ? 1 : 0
+  enabled     = true
+  sequence    = 191
+  description = "VPN backstop: block Guest internet if VPN rule skipped"
+
+  interface = {
+    interface = [var.guest_interface]
+  }
+
+  filter = {
+    action      = "block"
+    direction   = "in"
+    ip_protocol = "inet46"
+    protocol    = "any"
+    log         = true
+
+    destination = {
+      net    = opnsense_firewall_alias.local_any.name
+      invert = true
+    }
+  }
 }
 
 # =============================================================================

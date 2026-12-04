@@ -1,0 +1,92 @@
+---
+date: 2026-12-04
+title: Retired Mullvad relay silently black-holed all LAN IPv4, presenting as a DNS outage
+severity: major
+duration: at least 1h17m (peer down by 09:43 CST, restored 11:00 CST); start not precisely known
+systems: [opnsense, wireguard, mullvad, adguard, keepalived, theoden, boromir, samwise, rivendell]
+tags: [networking, vpn, wireguard, mullvad, dns, monitoring, ipv6]
+commit: TBD
+---
+
+## Summary
+
+The OPNsense router's only Mullvad WireGuard peer pointed at `us-dal-wg-001`, a relay Mullvad had retired. The tunnel never handshook, but the policy rule kept sending all non-exempt LAN IPv4 into it. Every AdGuard node lost its IPv4 upstreams, so LAN devices saw "DNS is down". No alert fired.
+
+## Timeline
+
+All times CST.
+
+- **≤08:49** - Prometheus already reports the router WireGuard peer as `stale` (`opnsense_wireguard_peer_status == 3`).
+- **09:43** - Peer status drops to `down` (0). From here on, at the latest, LAN IPv4 egress is dead.
+- **~10:20** - Router reboots during separate troubleshooting (node-exporter uptime). WAN_DHCP gateway monitoring is edited around this time (4 state changes in 2h). Neither fixes nor causes the tunnel failure.
+- **10:35** - Investigation begins. The workstation works because its own Mullvad app bypasses LAN DNS.
+- **10:41** - All four AdGuard nodes time out on their upstreams (9.9.9.9, 194.242.2.2) and on any public IPv4. Router DNS (`192.168.1.1`) still resolves.
+- **10:42** - IPv6 from the LAN works, but IPv4 doesn't. The problem is IPv4 forwarding, not DNS.
+- **~10:50** - The OPNsense API shows the LAN rule routes IPv4 via `Mullvad_VPNV4`. Pf states show `route-to wg0` with `SYN_SENT` and 0 replies. The peer has handshake 0, rx 0, and climbing tx.
+- **~10:55** - The configured relay hostname, IPv6 endpoint, and server key are all absent from Mullvad's public relay list. Restarting would re-resolve the same dead endpoint.
+- **~10:58** - Peer switched to `us-dal-wg-401`, endpoint and matching server key together. WireGuard reconfigured.
+- **11:00** - Verified: fresh handshake, AdGuard on all four nodes returns `NOERROR`, and IPv4 exits via Mullvad.
+- **~11:05** - `secret/terraform/mullvad` `server` and `server_pubkey` updated in OpenBao so `tofu apply` will not revert the fix.
+
+## What Happened
+
+The symptom was "devices can't load anything". The router and modem were reachable, so DNS looked like the obvious suspect. AdGuard was running, listening, and holding the VIP. It just couldn't reach any upstream.
+
+Testing from inside the LAN showed the real shape. IPv4 to any public address timed out from every server, IPv6 worked, and the router itself could still resolve names. That pointed at the router's IPv4 forwarding path.
+
+The router's API showed the cause directly. A LAN pass rule sends all non-exempt IPv4 through the `Mullvad_VPNV4` gateway. That gateway has monitoring disabled, so OPNsense reported it "Online" no matter what. The WireGuard peer had never completed a handshake. Its configured relay no longer exists in Mullvad's relay list. WireGuard has no concept of "this server is gone". It kept sending handshake initiations into the void.
+
+The fix needed both a new endpoint and that relay's server public key. Changing only the hostname (or DNS re-resolution) can't work, because every Mullvad relay has its own key.
+
+## Contributing Factors
+
+- **A single pinned relay.** One static WireGuard peer means one relay retirement is a full outage. The Mullvad app hides this by picking from a live list. Raw WireGuard doesn't.
+- **The VPN gateway's monitoring is off**, so its status is always "Online". Nothing on the router noticed the tunnel was dead, and there was no failover target anyway.
+- **DNS health checks only resolve a local name.** The keepalived check and the blackbox `dns_resolve` probe both query `router.lan`, which AdGuard answers from its own rewrites. They stayed green while public DNS was completely broken.
+- **The WireGuard peer metric wasn't alerted on.** `opnsense_wireguard_peer_status` showed `stale`, then `down`, for hours. No rule watched it.
+- **Alert delivery depends on the broken path.** Alertmanager's phone-facing webhook posts to ntfy on erebor over the internet. With LAN egress dead, an alert might not have arrived anyway.
+- **The symptom pointed at DNS.** The first visible failure was name resolution, which pulled attention toward AdGuard rather than routing.
+
+## What I Was Wrong About
+
+- "The gateway says Online, so the tunnel is up." With monitoring disabled, that status means nothing.
+- "Restarting WireGuard will fix a dead tunnel." It re-resolves the same hostname to the same retired endpoint.
+- "AdGuard alerts would tell me if DNS broke." They only prove AdGuard answers local names.
+- "The router VPN protects my LAN." It only covers IPv4. LAN IPv6 goes straight out via Spectrum, which is also why IPv6 kept working during the outage.
+
+## What Helped
+
+- The OPNsense exporter already exported WireGuard peer status and handshake metrics, which gave the outage start time after the fact.
+- The OPNsense API credentials in OpenBao let us read rules, pf states, and WireGuard status without router SSH.
+- Mullvad's public relay list made it easy to prove the relay was retired and to get the replacement key.
+- The workstation's own Mullvad app kept one machine online for investigation.
+
+## What Could Have Been Worse
+
+- The tempting quick fix was adding servers to `VPN_Exempt`. That would have restored DNS by silently sending traffic out unprotected WAN.
+- Loki was returning 502, so router syslog was unavailable. Without the exporter metrics we'd have had no timeline.
+- If the outage had started while away from home, nothing would have alerted and nothing would have recovered on its own.
+
+## Is This a Pattern?
+
+- [ ] One-off: Correct and move on
+- [x] Pattern: Revisit the approach
+
+Single points of failure that report "healthy" regardless of real state. Health checks need to test the thing users rely on (public resolution, real egress), not a proxy for it. Alerts for internet-path failures need to originate outside the LAN.
+
+## Action Items
+
+- [x] Route LAN IPv6 through Mullvad (peer `::/0`, IPv6 gateway, rule, NAT66) and keep exempt hosts exempt via MAC aliases.
+- [x] Add a kill switch (`NO_WAN_EGRESS` tag + WAN block) covering IPv4 and IPv6, plus a LAN/guest backstop block in case a VPN rule is skipped. Tested with the peer disabled and with both VPN gateways forced down: protected IPv4 and IPv6 blocked, nothing routed to WAN.
+- [x] Put local-destination rules before the VPN-exempt rules (IPv4 and IPv6), so exempt devices' local traffic isn't forced out WAN.
+- [ ] Add a second Mullvad tunnel on a different relay/provider and a VPN-only gateway group (primary + backup, no WAN member). Enable gateway monitoring on both through the tunnel.
+- [ ] Alert on `opnsense_wireguard_peer_status != 1` and on a single tunnel gateway being down, so failover is visible.
+- [ ] Add a Gatus check on erebor that resolves a public name through AdGuard over Tailscale and notifies erebor's ntfy directly.
+- [ ] Fix the Loki gateway 502.
+- [ ] Fix the stale `192.168.1.1` "AdGuard upstream" comments in `hosts/_profiles/base.nix` and `hosts/desktop/configuration.nix`.
+
+## Lessons
+
+- If the LAN loses DNS but the router can still resolve, check IPv4 egress from a LAN host before touching AdGuard.
+- A WireGuard peer with handshake 0 and rx 0 is dead regardless of what the gateway page says. Check the endpoint against Mullvad's relay list before restarting anything.
+- Replacing a Mullvad relay means changing the endpoint and the server public key together, and updating `secret/terraform/mullvad` so Terraform doesn't undo it.
