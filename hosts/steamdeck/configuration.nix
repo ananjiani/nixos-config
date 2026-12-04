@@ -50,7 +50,8 @@
       # which replaces the entire environment including PATH.
       # This breaks systemctl calls. Fix: change default to None.
       # Pin v3.2.6 — fixes React error #130 with June 2026 Steam UI builds.
-      package = pkgs.decky-loader.overridePythonAttrs (old: rec {
+      # Jovian moved its packages into pkgs.jovianPackages; `or` keeps the old lock working.
+      package = (pkgs.jovianPackages or pkgs).decky-loader.overridePythonAttrs (old: rec {
         version = "3.2.6";
         src = pkgs.fetchFromGitHub {
           owner = "SteamDeckHomebrew";

@@ -41,22 +41,26 @@ _:
           steam = {
             enable = true;
             extraCompatPackages = with pkgs; [ proton-ge-bin ];
-            package = pkgs.steam.override {
-              extraArgs = "-pipewire";
-              extraLibraries =
-                pkgs: with pkgs; [
-                  xorg.libXcursor
-                  xorg.libXi
-                  xorg.libXinerama
-                  xorg.libXScrnSaver
-                  libpng
-                  libpulseaudio
-                  libvorbis
-                  stdenv.cc.cc.lib
-                  libkrb5
-                  keyutils
-                ];
-            };
+            # Jovian hosts: wrap Jovian's Steam (no longer overlaid onto pkgs.steam)
+            # and win over Jovian's own programs.steam.package definition.
+            package = lib.mkForce (
+              (pkgs.jovianPackages.steam or pkgs.steam).override {
+                extraArgs = "-pipewire";
+                extraLibraries =
+                  pkgs: with pkgs; [
+                    xorg.libXcursor
+                    xorg.libXi
+                    xorg.libXinerama
+                    xorg.libXScrnSaver
+                    libpng
+                    libpulseaudio
+                    libvorbis
+                    stdenv.cc.cc.lib
+                    libkrb5
+                    keyutils
+                  ];
+              }
+            );
           };
           gamemode = lib.mkIf cfg.desktop {
             enable = true;

@@ -32,6 +32,8 @@
   # activate Stylix's KDE/dconf targets.
   stylix = {
     enable = false;
+    # Its overlays trip HM's `nixpkgs options are disabled` assertion under useGlobalPkgs.
+    overlays.enable = false;
     base16Scheme = "${pkgs.base16-schemes}/share/themes/gruvbox-material-dark-soft.yaml";
     polarity = "dark";
   };
