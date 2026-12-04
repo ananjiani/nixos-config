@@ -186,7 +186,8 @@ resource "opnsense_firewall_filter" "guest_to_router_dhcp" {
   }
 }
 
-# Allow Guest to access router for DNS
+# Allow Guest to access router DNS. TEMPORARY: remove together with Unbound
+# (clients move to AdGuard via DHCP first, see guest_to_adguard_dns).
 resource "opnsense_firewall_filter" "guest_to_router_dns" {
   count       = var.vlan_interfaces_configured ? 1 : 0
   enabled     = true
@@ -228,6 +229,52 @@ resource "opnsense_firewall_filter" "guest_mdns" {
     destination = {
       net  = "224.0.0.251"
       port = "5353"
+    }
+  }
+}
+
+# Guests may only use the router for DHCP (and DNS until Unbound is off); block its UI, SSH, etc.
+resource "opnsense_firewall_filter" "guest_block_router" {
+  count       = var.vlan_interfaces_configured ? 1 : 0
+  enabled     = true
+  sequence    = 103
+  description = "Block Guest to router"
+
+  interface = {
+    interface = [var.guest_interface]
+  }
+
+  filter = {
+    action    = "block"
+    direction = "in"
+    protocol  = "any"
+
+    destination = {
+      net = "(self)"
+    }
+  }
+}
+
+# DNS-only opening: guests resolve via AdGuard (and so via Mullvad) but can't
+# reach anything else on the LAN. Must precede guest_block_lan (110).
+resource "opnsense_firewall_filter" "guest_to_adguard_dns" {
+  count       = var.vlan_interfaces_configured ? 1 : 0
+  enabled     = true
+  sequence    = 104
+  description = "Allow Guest DNS to AdGuard"
+
+  interface = {
+    interface = [var.guest_interface]
+  }
+
+  filter = {
+    action    = "pass"
+    direction = "in"
+    protocol  = "TCP/UDP"
+
+    destination = {
+      net  = local.adguard_vip
+      port = "53"
     }
   }
 }
@@ -423,7 +470,9 @@ resource "opnsense_firewall_filter" "iot_to_router_dhcp" {
   }
 }
 
-# Allow IoT to access router for DNS
+
+# Allow IoT to access router DNS. TEMPORARY: remove together with Unbound
+# (clients move to Quad9 via DHCP first).
 resource "opnsense_firewall_filter" "iot_to_router_dns" {
   count       = var.vlan_interfaces_configured ? 1 : 0
   enabled     = true
@@ -442,6 +491,28 @@ resource "opnsense_firewall_filter" "iot_to_router_dns" {
     destination = {
       net  = "(self)"
       port = "53"
+    }
+  }
+}
+
+# IoT may only use the router for DHCP (and DNS until Unbound is off); DNS goes to Quad9 over WAN.
+resource "opnsense_firewall_filter" "iot_block_router" {
+  count       = var.vlan_interfaces_configured ? 1 : 0
+  enabled     = true
+  sequence    = 203
+  description = "Block IoT to router"
+
+  interface = {
+    interface = [var.iot_interface]
+  }
+
+  filter = {
+    action    = "block"
+    direction = "in"
+    protocol  = "any"
+
+    destination = {
+      net = "(self)"
     }
   }
 }
@@ -687,7 +758,7 @@ resource "opnsense_kea_subnet" "guest" {
   description = "Guest VLAN DHCP"
   pools       = [var.guest_dhcp_pool]
   routers     = [var.guest_gateway]
-  dns_servers = [var.guest_gateway]
+  dns_servers = [local.adguard_vip] # via guest_to_adguard_dns opening
 }
 
 resource "opnsense_kea_subnet" "iot" {
@@ -696,7 +767,8 @@ resource "opnsense_kea_subnet" "iot" {
   description = "IoT VLAN DHCP"
   pools       = [var.iot_dhcp_pool]
   routers     = [var.iot_gateway]
-  dns_servers = [var.iot_gateway]
+  # Public Quad9 over WAN: IoT stays independent of the VPN and never touches the LAN
+  dns_servers = ["9.9.9.9", "149.112.112.112"]
 }
 
 resource "opnsense_kea_subnet" "work" {

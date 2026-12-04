@@ -28,6 +28,7 @@
 locals {
   # Set on every VPN-routed rule; vpn_kill_switch drops anything with it on WAN
   vpn_kill_switch_tag = "NO_WAN_EGRESS"
+  adguard_vip         = "192.168.1.53" # keepalived VIP across the AdGuard nodes
 }
 
 resource "opnsense_wireguard_client" "mullvad_peer" {
