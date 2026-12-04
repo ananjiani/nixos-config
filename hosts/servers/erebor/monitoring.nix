@@ -25,6 +25,34 @@ let
       interval = "1m";
       alerts = [ ntfyAlert ];
     };
+
+  # Public-name lookup through each home AdGuard over Tailscale. Fails when
+  # AdGuard is down, its upstreams are unreachable (both router VPN tunnels
+  # dead), or home is offline entirely — cases where in-cluster alerts can't
+  # reach ntfy. Local-name checks stay green in those cases; this doesn't.
+  # Detection lags by up to the record TTL (example.com: 300s) because of cache.
+  mkHomeDns = name: ip: {
+    name = "Home DNS via ${name}";
+    group = "home-dns";
+    url = ip;
+    interval = "1m";
+    dns = {
+      query-name = "example.com";
+      query-type = "A";
+    };
+    conditions = [
+      "[DNS_RCODE] == NOERROR"
+      "[RESPONSE_TIME] < 3000"
+    ];
+    alerts = [
+      (
+        ntfyAlert
+        // {
+          description = "Home DNS cannot resolve public names (AdGuard, router VPN, or home internet down)";
+        }
+      )
+    ];
+  };
 in
 {
   services = {
@@ -82,6 +110,10 @@ in
             name = "Voicemail receiver";
             url = "https://voicemail.dimensiondoor.xyz/health";
           })
+          # Rivendell has no Tailscale, so it can't be checked from here.
+          (mkHomeDns "theoden" "100.64.0.3")
+          (mkHomeDns "boromir" "100.64.0.1")
+          (mkHomeDns "samwise" "100.64.0.2")
         ];
       };
     };

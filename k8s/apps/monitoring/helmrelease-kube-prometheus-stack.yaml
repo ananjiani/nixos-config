@@ -314,13 +314,29 @@ spec:
           - name: opnsense
             rules:
               - alert: OPNsenseGatewayDown
-                expr: opnsense_gateways_status != 1
+                expr: opnsense_gateways_status{name!~"Mullvad.*"} != 1
                 for: 2m
                 labels:
                   severity: critical
                 annotations:
                   summary: "OPNsense gateway {{ $labels.name }} is down"
                   description: "Gateway {{ $labels.name }} has been offline for more than 2 minutes."
+              # One tunnel down = failover to the other, so warning. Both down is
+              # critical but can't be delivered from here (egress is VPN-only);
+              # Gatus on erebor covers that via the home DNS checks.
+              - alert: MullvadTunnelDown
+                expr: opnsense_gateways_status{name=~"Mullvad.*"} != 1
+                for: 2m
+                labels:
+                  severity: warning
+                annotations:
+                  summary: "Mullvad gateway {{ $labels.name }} is not healthy"
+                  description: >-
+                    Router VPN gateway {{ $labels.name }} has been unhealthy for 2 minutes
+                    (status {{ $value }}: 0 offline, 4 packet loss, 5 latency, 6 forced down).
+                    Traffic should have failed over to the other tunnel. If the tunnel works
+                    but the check is stuck, run routing reconfigure on the router. If the relay
+                    was retired, replace server + server_pubkey in secret/terraform/mullvad(_b).
               - alert: OPNsenseHighCPU
                 expr: (1 - avg(rate(node_cpu_seconds_total{job="opnsense-node-exporter",mode="idle"}[5m]))) > 0.85
                 for: 10m
