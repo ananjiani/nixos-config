@@ -157,7 +157,7 @@
     };
     # Hermes Agent (Tier 2 Nix support) — keep upstream pins, no follows.
     # eaf10c7e78 is the first rev that ships hermes_state_holders in py-modules.
-    hermes-agent.url = "github:NousResearch/hermes-agent/bf53ff00a7360826ec2c9e2949533160068a8fc8";
+    hermes-agent.url = "github:NousResearch/hermes-agent/6d31e5c5a858b1285ed4d8046030090565f4d149";
   };
 
   outputs =
