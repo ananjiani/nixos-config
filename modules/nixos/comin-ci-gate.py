@@ -457,7 +457,7 @@ def main(env: dict[str, str] | None = None, *, deps: dict[str, Any] | None = Non
         "grpcurl": env.get("GRPCURL", "grpcurl"),
         "proto": env.get("COMIN_PROTO", ""),
         "proto_import": env.get("COMIN_PROTO_IMPORT", ""),
-        "sock": env.get("COMIN_GRPC_SOCK", "/var/lib/comin/grpc.sock"),
+        "sock": env.get("COMIN_GRPC_SOCK", "/run/comin-grpc.sock"),
     }
     if not (cfg["proto"] and cfg["proto_import"] and check_attr):
         log("missing COMIN_PROTO/COMIN_PROTO_IMPORT/CHECK_ATTR configuration")

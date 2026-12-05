@@ -281,7 +281,7 @@ in
               "GRPCURL=${pkgs.grpcurl}/bin/grpcurl"
               "COMIN_PROTO=${inputs.comin}/pkg/protobuf/services.proto"
               "COMIN_PROTO_IMPORT=${inputs.comin}/pkg/protobuf"
-              "COMIN_GRPC_SOCK=/var/lib/comin/grpc.sock"
+              "COMIN_GRPC_SOCK=${config.services.comin.grpc.unix_socket_path}"
               "NIXCI_URL_BASE=https://nix-ci.com/cb:ananjiani:infra"
               "CACHE_URL=https://cache.nix-ci.com"
               "NETRC=/run/secrets/nix_ci_netrc"
