@@ -529,6 +529,19 @@ in
     # Buildbot-nix CI/CD for the private LAN Forgejo (served via k8s Traefik, not the tunnel)
     buildbot-nix = {
       packages = {
+        # Newer wrapPythonPrograms requires one list item per wrapper argument.
+        buildbot-effects =
+          (buildbotPackages.python.pkgs.callPackage (
+            inputs.buildbot-nix + "/packages/buildbot-effects.nix"
+          ) { }).overrideAttrs
+            {
+              makeWrapperArgs = [
+                "--prefix"
+                "PATH"
+                ":"
+                (lib.makeBinPath [ pkgs.bubblewrap ])
+              ];
+            };
         inherit (fixedBuildbotPackages)
           python
           buildbot

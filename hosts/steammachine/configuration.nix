@@ -146,7 +146,20 @@
   # ── KDE Plasma 6 for Desktop Mode ──────────────────────────────────
   services = {
     desktopManager.plasma6.enable = true;
-    pipewire.alsa.support32Bit = true;
+    pipewire = {
+      alsa.support32Bit = true;
+      # libcamera 0.8 replaced libcamera::Span with std::span; keep Jovian's audio patches.
+      package = lib.mkForce (
+        pkgs.jovianPackages.pipewire.overrideAttrs (old: {
+          postPatch = (old.postPatch or "") + ''
+            substituteInPlace spa/plugins/libcamera/libcamera-source.cpp \
+              --replace-fail '#include <optional>' '#include <optional>
+            #include <span>' \
+              --replace-fail 'libcamera::Span' 'std::span'
+          '';
+        })
+      );
+    };
 
     # The Steam Machine's Bluetooth radio is an integrated Valve USB device
     # (28de:1401). btusb enables USB autosuspend by default and this adapter
