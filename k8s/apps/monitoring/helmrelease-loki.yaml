@@ -44,7 +44,8 @@ spec:
 
       # ---- Retention ----
       limits_config:
-        retention_period: 336h
+        # 7d: 14d needed ~20Gi and filled the PVC (2026-12-05 outage)
+        retention_period: 168h
       compactor:
         working_directory: /var/loki/retention
         retention_enabled: true
@@ -66,6 +67,9 @@ spec:
         enabled: true
         storageClass: longhorn-monitoring
         size: 20Gi
+        # Chart default deletes the PVC (and, via reclaimPolicy Delete, the
+        # Longhorn volume and its snapshots) on scale-to-0. Lost all data 2026-12-05.
+        enableStatefulSetAutoDeletePVC: false
 
     # ---- Gateway ----
     gateway:
