@@ -91,7 +91,7 @@ Single points of failure that report "healthy" regardless of real state. Health 
 - [x] Alert when a single tunnel gateway is unhealthy (`MullvadTunnelDown`, warning), so failover is visible. Gateway monitoring is now on, so this reflects the real tunnel.
 - [x] Add Gatus checks on erebor that resolve a public name through each AdGuard over Tailscale and notify erebor's ntfy directly.
 - [x] Stop router DNS leaking: guest DNS to AdGuard, IoT to Quad9, NixOS hosts AdGuard-only, block guest/IoT from the router.
-- [ ] Disable Unbound and remove the temporary guest/IoT router DNS rules once the NixOS change is deployed.
+- [x] Disable Unbound and remove the temporary guest/IoT router DNS rules once the NixOS change is deployed.
 - [x] Fix the Loki outage (separate PR: 7-day retention, keep PVC on scale-down).
 - [x] Fix the stale `192.168.1.1` "AdGuard upstream" comments.
 - [ ] Back up Longhorn volumes and router config backups to Backblaze. A Longhorn snapshot dies with its volume; it is not a backup.
