@@ -100,6 +100,11 @@ data "vault_kv_secret_v2" "mullvad" {
   name  = "terraform/mullvad"
 }
 
+data "vault_kv_secret_v2" "mullvad_b" {
+  mount = "secret"
+  name  = "terraform/mullvad_b"
+}
+
 data "vault_kv_secret_v2" "cloudflare_zone" {
   mount = "secret"
   name  = "terraform/cloudflare"

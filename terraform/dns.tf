@@ -254,3 +254,15 @@ resource "cloudflare_dns_record" "pyghtcast_mcp" {
   ttl     = 1    # Auto when proxied
   comment = "Pyghtcast Lightcast MCP server (Cloudflare Tunnel) - managed by Terraform"
 }
+
+# Canary for the erebor Gatus "Home DNS" checks. Short TTL so AdGuard's cache
+# hides an upstream outage for at most a minute. Must NOT get an AdGuard rewrite.
+resource "cloudflare_dns_record" "dnscheck" {
+  zone_id = local.zone_id
+  name    = "dnscheck"
+  content = "\"home-dns-canary\""
+  type    = "TXT"
+  proxied = false
+  ttl     = 60
+  comment = "Gatus home DNS canary (erebor) - managed by Terraform"
+}

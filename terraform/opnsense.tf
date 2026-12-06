@@ -13,28 +13,72 @@
 # 1. Interfaces > Assignments: Add wg0 as WAN_MULLVAD
 # 2. Enable the interface with IP from Mullvad (e.g., 10.x.x.x/32)
 # 3. System > Gateways > Add: Create Mullvad_VPNV4 gateway pointing to WAN_MULLVAD
+# 4. System > Gateways > Add: Mullvad_VPNV6 on WAN_MULLVAD, IPv6, address = the
+#    other address in the tunnel's IPv6 /127 pair (created via API 2026-12-04)
+# 5. Backup tunnel (wg1, assigned as opt5 / WAN_MULLVAD_B), gateways created via API:
+#    Mullvad_B_VPNV4 10.74.127.54 (far gateway), Mullvad_B_VPNV6 = other half of /127
+# 6. All four VPN gateways have monitoring ON with distinct monitor IPs that are
+#    only reachable through their own tunnel (each gets a host route):
+#    A: 9.9.9.10 / 2620:fe::10   B: 149.112.112.10 / 2620:fe::fe:10
+#    Don't reuse these anywhere else.
+# 7. System > Gateways > Group: Mullvad_Failover_V4 / _V6 = A tier 1, B tier 2,
+#    every other gateway (incl. WAN) Never, trigger Member down. No WAN, ever:
+#    if both tunnels die, traffic stops (kill switch) instead of leaking.
+
+locals {
+  # Set on every VPN-routed rule; vpn_kill_switch drops anything with it on WAN
+  vpn_kill_switch_tag = "NO_WAN_EGRESS"
+  adguard_vip         = "192.168.1.53" # keepalived VIP across the AdGuard nodes
+}
 
 resource "opnsense_wireguard_client" "mullvad_peer" {
   name           = "mullvad-server"
   enabled        = true
   public_key     = data.vault_kv_secret_v2.mullvad.data["server_pubkey"]
-  tunnel_address = ["0.0.0.0/0"] # Route all traffic
+  tunnel_address = ["0.0.0.0/0", "::/0"] # Route all traffic
   server_address = data.vault_kv_secret_v2.mullvad.data["server"]
   server_port    = 51820
   keep_alive     = 25
 }
 
 resource "opnsense_wireguard_server" "mullvad" {
-  name           = "mullvad"
-  enabled        = true
-  private_key    = data.vault_kv_secret_v2.mullvad.data["private_key"]
-  public_key     = data.vault_kv_secret_v2.mullvad.data["public_key"]
-  tunnel_address = [data.vault_kv_secret_v2.mullvad.data["address"]]
+  name        = "mullvad"
+  enabled     = true
+  private_key = data.vault_kv_secret_v2.mullvad.data["private_key"]
+  public_key  = data.vault_kv_secret_v2.mullvad.data["public_key"]
+  # IPv6 uses /127 so the Mullvad_VPNV6 gateway (the other address in the pair) is on-link
+  tunnel_address = [for a in split(",", data.vault_kv_secret_v2.mullvad.data["address"]) : replace(trimspace(a), "/128", "/127")]
   peers          = [opnsense_wireguard_client.mullvad_peer.id]
   port           = 51820
   mtu            = 1420        # WireGuard overhead is ~60-80 bytes (1500 - 80 = 1420)
   disable_routes = true        # Required for policy-based routing
   gateway        = "10.64.0.1" # Mullvad_VPNV4 gateway (OPNsense > System > Gateways)
+}
+
+# Backup tunnel on a different relay/provider. Same shape as above; its own
+# Mullvad key (device slot), port, interface (wg1) and gateways. Gateway
+# groups (A tier 1, B tier 2, no WAN) are created in the UI.
+resource "opnsense_wireguard_client" "mullvad_peer_b" {
+  name           = "mullvad-server-b"
+  enabled        = true
+  public_key     = data.vault_kv_secret_v2.mullvad_b.data["server_pubkey"]
+  tunnel_address = ["0.0.0.0/0", "::/0"]
+  server_address = data.vault_kv_secret_v2.mullvad_b.data["server"]
+  server_port    = 51820
+  keep_alive     = 25
+}
+
+resource "opnsense_wireguard_server" "mullvad_b" {
+  name           = "mullvad-b"
+  enabled        = true
+  private_key    = data.vault_kv_secret_v2.mullvad_b.data["private_key"]
+  public_key     = data.vault_kv_secret_v2.mullvad_b.data["public_key"]
+  tunnel_address = [for a in split(",", data.vault_kv_secret_v2.mullvad_b.data["address"]) : replace(trimspace(a), "/128", "/127")]
+  peers          = [opnsense_wireguard_client.mullvad_peer_b.id]
+  port           = 51821
+  mtu            = 1420
+  disable_routes = true
+  gateway        = "10.74.127.54" # Arbitrary unique next hop (tunnel IP - 1); Mullvad_B_VPNV4
 }
 
 # =============================================================================
@@ -79,6 +123,42 @@ resource "opnsense_firewall_alias" "vpn_exempt_devices" {
     "192.168.1.25", # frodo (Home Assistant - cloud integrations require non-VPN)
     "192.168.1.50", # ammars-pc
     "192.168.1.51", # phone
+  ]
+}
+
+# Same devices by MAC, so their changing IPv6 addresses stay exempt too
+resource "opnsense_firewall_alias" "vpn_exempt_devices_mac" {
+  name        = "VPN_Exempt_MAC"
+  type        = "mac"
+  description = "VPN exempt devices by MAC (resolves IPv4 and IPv6)"
+  content = [
+    local.mac_addresses.chromecast,
+    local.mac_addresses.chromecast_eth,
+    local.mac_addresses.frodo,
+    local.mac_addresses.ammars_pc,
+    local.mac_addresses.phone,
+  ]
+}
+
+# IPv6 destinations that must not go through the VPN (LAN prefix is dynamic, so use the LAN net alias)
+resource "opnsense_firewall_alias" "local_v6" {
+  name        = "local_v6"
+  type        = "network"
+  description = "Local IPv6 destinations (LAN prefix, ULA, link-local, multicast)"
+  content     = ["__lan_network", "fc00::/7", "fe80::/10", "ff00::/8"]
+}
+
+# Everything that never leaves the local network (both families); used by the VPN backstop
+resource "opnsense_firewall_alias" "local_any" {
+  name        = "local_any"
+  type        = "network"
+  description = "Local destinations: RFC1918, link-local, multicast, broadcast, local IPv6"
+  content = [
+    opnsense_firewall_alias.rfc1918.name,
+    "169.254.0.0/16",
+    "224.0.0.0/4",
+    "255.255.255.255/32",
+    opnsense_firewall_alias.local_v6.name,
   ]
 }
 
@@ -178,7 +258,7 @@ resource "opnsense_firewall_filter" "anti_lockout" {
 
 # Work VLAN access control (LAN side)
 # Order: SSH (4), Comin metrics (5), blanket block (6). These must stay ahead
-# of vpn_exempt_destinations (7), vpn_exempt_lan (8) and lan_to_lan (9) or
+# of lan_to_lan (7), vpn_exempt_destinations (8) and vpn_exempt_lan (9) or
 # LAN hosts reach 10.30.30.0/24.
 
 # Allow SSH from the two admin hosts to the work VM. No gateway = direct
@@ -260,13 +340,12 @@ resource "opnsense_firewall_filter" "lan_block_work" {
 }
 
 # VPN-exempt destinations bypass VPN (for services that block Mullvad IPs).
-# Sequence 7 keeps it unique behind the Work block (6); its destinations are
-# external HTTPS hosts, so it never competes with the Work block. Relative
-# order of the pre-existing LAN rules below is unchanged.
+# Sequence 8: after the Work block (6) and lan_to_lan (7), so local traffic
+# from exempt devices is never forced out the WAN gateway.
 resource "opnsense_firewall_filter" "vpn_exempt_destinations" {
   count       = var.vpn_gateway_configured ? 1 : 0
   enabled     = true
-  sequence    = 7
+  sequence    = 8
   description = "VPN exempt: Route to specific destinations via WAN"
 
   interface = {
@@ -293,7 +372,7 @@ resource "opnsense_firewall_filter" "vpn_exempt_destinations" {
 resource "opnsense_firewall_filter" "vpn_exempt_lan" {
   count       = var.vpn_gateway_configured ? 1 : 0
   enabled     = true
-  sequence    = 8
+  sequence    = 9
   description = "VPN exempt: LAN devices bypass VPN"
 
   interface = {
@@ -362,7 +441,7 @@ resource "opnsense_firewall_filter" "block_ipv6_dns_tcp" {
 resource "opnsense_firewall_filter" "lan_to_lan" {
   count       = var.vpn_gateway_configured ? 1 : 0
   enabled     = true
-  sequence    = 9
+  sequence    = 7
   description = "Allow LAN to local destinations (no VPN)"
 
   interface = {
@@ -401,6 +480,167 @@ resource "opnsense_firewall_filter" "lan_to_any" {
 
   source_routing = {
     gateway = var.vpn_gateway_configured ? var.vpn_gateway_name : ""
+  }
+
+  internal_tagging = {
+    set_local = var.vpn_gateway_configured ? local.vpn_kill_switch_tag : ""
+  }
+}
+
+# -----------------------------------------------------------------------------
+# LAN IPv6: local first (so exempt devices keep local routing), exemptions, then VPN
+# -----------------------------------------------------------------------------
+
+resource "opnsense_firewall_filter" "vpn_exempt_destinations_v6" {
+  count       = var.vpn_gateway_configured ? 1 : 0
+  enabled     = true
+  sequence    = 14
+  description = "VPN exempt IPv6: Route to specific destinations via WAN"
+
+  interface = {
+    interface = ["lan"]
+  }
+
+  filter = {
+    action      = "pass"
+    direction   = "in"
+    ip_protocol = "inet6"
+    protocol    = "TCP"
+
+    destination = {
+      net  = opnsense_firewall_alias.vpn_exempt_destinations.name
+      port = "443"
+    }
+  }
+
+  source_routing = {
+    gateway = var.wan6_gateway_name
+  }
+}
+
+resource "opnsense_firewall_filter" "vpn_exempt_lan_v6" {
+  count       = var.vpn_gateway_configured ? 1 : 0
+  enabled     = true
+  sequence    = 15
+  description = "VPN exempt IPv6: LAN devices bypass VPN"
+
+  interface = {
+    interface = ["lan"]
+  }
+
+  filter = {
+    action      = "pass"
+    direction   = "in"
+    ip_protocol = "inet6"
+    protocol    = "any"
+
+    source = {
+      net = opnsense_firewall_alias.vpn_exempt_devices_mac.name
+    }
+  }
+
+  source_routing = {
+    gateway = var.wan6_gateway_name
+  }
+}
+
+resource "opnsense_firewall_filter" "lan_to_local_v6" {
+  count       = var.vpn_gateway_configured ? 1 : 0
+  enabled     = true
+  sequence    = 13
+  description = "Allow LAN IPv6 to local destinations (no VPN)"
+
+  interface = {
+    interface = ["lan"]
+  }
+
+  filter = {
+    action      = "pass"
+    direction   = "in"
+    ip_protocol = "inet6"
+    protocol    = "any"
+
+    destination = {
+      net = opnsense_firewall_alias.local_v6.name
+    }
+  }
+}
+
+resource "opnsense_firewall_filter" "lan_to_any_v6" {
+  count       = var.vpn_gateway_configured ? 1 : 0
+  enabled     = true
+  sequence    = 16
+  description = "Allow LAN IPv6 to any destination (via VPN)"
+
+  interface = {
+    interface = ["lan"]
+  }
+
+  filter = {
+    action      = "pass"
+    direction   = "in"
+    ip_protocol = "inet6"
+    protocol    = "any"
+  }
+
+  source_routing = {
+    gateway = var.vpn6_gateway_name
+  }
+
+  internal_tagging = {
+    set_local = local.vpn_kill_switch_tag
+  }
+}
+
+# Backstop: if a VPN rule above is skipped (gateway down + "skip rules"), its
+# traffic is never tagged and would fall through to the default allow rules.
+# Drop anything non-local that got this far. Normally nothing reaches it.
+resource "opnsense_firewall_filter" "lan_vpn_backstop" {
+  count       = var.vpn_gateway_configured ? 1 : 0
+  enabled     = true
+  sequence    = 18
+  description = "VPN backstop: block LAN internet if VPN rule skipped"
+
+  interface = {
+    interface = ["lan"]
+  }
+
+  filter = {
+    action      = "block"
+    direction   = "in"
+    ip_protocol = "inet46"
+    protocol    = "any"
+    log         = true
+
+    destination = {
+      net    = opnsense_firewall_alias.local_any.name
+      invert = true
+    }
+  }
+}
+
+# Kill switch: VPN-routed traffic is tagged above; if it ever reaches WAN
+# (gateway down, rule skipped, misconfig), drop it instead of leaking.
+resource "opnsense_firewall_filter" "vpn_kill_switch" {
+  count       = var.vpn_gateway_configured ? 1 : 0
+  enabled     = true
+  sequence    = 17
+  description = "VPN kill switch: block tagged traffic leaving via WAN"
+
+  interface = {
+    interface = ["wan"]
+  }
+
+  filter = {
+    action      = "block"
+    direction   = "out"
+    ip_protocol = "inet46"
+    protocol    = "any"
+    log         = true
+  }
+
+  internal_tagging = {
+    match_local = local.vpn_kill_switch_tag
   }
 }
 
@@ -597,14 +837,18 @@ resource "opnsense_kea_reservation" "steammachine" {
 # =============================================================================
 # DNS Configuration
 # =============================================================================
-# DNS is handled by AdGuard Home running on NixOS VMs (theoden, boromir, samwise)
-# with keepalived providing automatic failover via floating VIP 192.168.1.53.
-# DHCP hands out 192.168.1.53 as the DNS server (see dns_servers in kea_subnet).
+# DNS is handled by AdGuard Home on theoden, boromir, samwise and rivendell, with
+# keepalived floating VIP 192.168.1.53. LAN and Guest DHCP hand out the VIP; IoT
+# and Work get Quad9 (off-VPN by design). The router itself does not serve DNS:
+# its Unbound forwarded over WAN, outside Mullvad, and leaked every lookup.
 #
 # MANUAL STEPS REQUIRED:
-# 1. Disable Unbound: Services → Unbound DNS → Uncheck "Enable"
-# 2. Set OPNsense DNS: System → Settings → General → DNS servers: 192.168.1.1
-#    (Use router IP as fallback)
+# 1. Disable Unbound: Services → Unbound DNS → Uncheck "Enable". This also stops
+#    the router advertising itself as an IPv6 DNS server (RDNSS) on LAN.
+# 2. System → Settings → General → DNS servers (the router's own lookups):
+#      192.168.1.53 (gateway none), 194.242.2.2 and 9.9.9.9 (gateway WAN_DHCP).
+#    The WAN entries let the router resolve Mullvad relay hostnames at boot,
+#    before any tunnel is up. Never use 192.168.1.1 here.
 #    Uncheck "Allow DNS server list to be overridden by DHCP/PPP on WAN"
 
 # resource "opnsense_kea_reservation" "jellyfin" {
@@ -648,6 +892,10 @@ resource "opnsense_firewall_filter" "vpn_allow_inbound" {
 #   Interface: VPN
 #   Source: 192.168.1.0/24 (LAN) or 10.10.10.0/24 (Guest)
 #   Translation/target: 10.72.129.112 (Mullvad tunnel IP)
+# IPv6 (Firewall → Automation → Source NAT, created via API 2026-12-04):
+#   Interface: VPN, IPv6, Source: lan, Translation/target: tunnel IPv6 address
+# Backup tunnel: same three rules (LAN v4, Guest v4, LAN v6) on opt5 with tunnel B's
+#   addresses ("... to WireGuard VPN B").
 #
 # resource "opnsense_firewall_nat" "lan_to_vpn" {
 #   count       = var.vpn_gateway_configured ? 1 : 0

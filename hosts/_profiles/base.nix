@@ -159,9 +159,15 @@ in
   # Tailscale login. Erebor overrides this with public DNS because it's a VPS
   # with no LAN reachability to AdGuard. See postmortems 2026-04-07 and
   # 2026-04-10 for the Mullvad-DNS variant of this same footgun.
+  # AdGuard only. The router (Unbound) resolved over WAN, outside Mullvad, so
+  # any lookup that fell back to it leaked to the ISP; it is now disabled.
+  # glibc/CoreDNS use the first three, which sit on three separate hosts.
   networking.nameservers = lib.mkDefault [
-    "192.168.1.53" # HA VIP (keepalived AdGuard)
-    "192.168.1.1" # OPNsense router (AdGuard upstream)
+    "192.168.1.53" # AdGuard HA VIP (keepalived)
+    "192.168.1.27" # theoden AdGuard
+    "192.168.1.21" # boromir AdGuard
+    "192.168.1.26" # samwise AdGuard
+    "192.168.1.29" # rivendell AdGuard
   ];
 
   networking.firewall = {

@@ -25,6 +25,36 @@ let
       interval = "1m";
       alerts = [ ntfyAlert ];
     };
+
+  # Public-name lookup through each home AdGuard over Tailscale. Fails when
+  # AdGuard is down, its upstreams are unreachable (both router VPN tunnels
+  # dead), or home is offline entirely — cases where in-cluster alerts can't
+  # reach ntfy. Local-name checks stay green in those cases; this doesn't.
+  # The canary record has a 60s TTL (terraform/dns.tf) so AdGuard's cache hides
+  # an outage for at most a minute; alert after 2 failures => ~3 min worst case.
+  mkHomeDns = name: ip: {
+    name = "Home DNS via ${name}";
+    group = "home-dns";
+    url = ip;
+    interval = "1m";
+    dns = {
+      query-name = "dnscheck.dimensiondoor.xyz";
+      query-type = "TXT";
+    };
+    conditions = [
+      "[DNS_RCODE] == NOERROR"
+      "[RESPONSE_TIME] < 3000"
+    ];
+    alerts = [
+      (
+        ntfyAlert
+        // {
+          description = "Home DNS cannot resolve public names (AdGuard, router VPN, or home internet down)";
+          failure-threshold = 2;
+        }
+      )
+    ];
+  };
 in
 {
   services = {
@@ -82,6 +112,10 @@ in
             name = "Voicemail receiver";
             url = "https://voicemail.dimensiondoor.xyz/health";
           })
+          # Rivendell has no Tailscale, so it can't be checked from here.
+          (mkHomeDns "theoden" "100.64.0.3")
+          (mkHomeDns "boromir" "100.64.0.1")
+          (mkHomeDns "samwise" "100.64.0.2")
         ];
       };
     };

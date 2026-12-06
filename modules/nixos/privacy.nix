@@ -36,7 +36,7 @@ in
         catch-all routing domain this routes all DNS through the public
         resolver and breaks split-DNS. Enforced by an assertion.
       '';
-      example = lib.literalExpression ''[ "192.168.1.53" "192.168.1.1" ]'';
+      example = lib.literalExpression ''[ "192.168.1.53" "192.168.1.27" ]'';
     };
   };
 
