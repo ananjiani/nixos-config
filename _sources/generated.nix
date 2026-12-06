@@ -262,6 +262,14 @@
       sha256 = "sha256-tt+Q+RLzQEyN6tRu0hgZn68JGYMCkiF1cU2liqsa6fQ=";
     };
   };
+  wow-questie = {
+    pname = "wow-questie";
+    version = "v12.18.0+v1.1.10";
+    src = fetchurl {
+      url = "https://github.com/Questie/Questie/releases/download/bundle%2Fv12.18.0+v1.1.10/Questie-v12.18.0+v1.1.10.zip";
+      sha256 = "sha256-T3q77vQIq9FaZzt4rMMOPj1xnR+seZjDUxrmIif+ouk=";
+    };
+  };
   wow-spoken-audio-gossip = {
     pname = "wow-spoken-audio-gossip";
     version = "9763/871/SpokenQuestsAudioGossip-2.7.3.zip";

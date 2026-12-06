@@ -55,6 +55,13 @@ fetch.github = "persiyanov/herdr-reviewr"
 src.github = "persiyanov/herdr-reviewr"
 fetch.url = "https://github.com/persiyanov/herdr-reviewr/releases/download/$ver/herdr-reviewr-x86_64-unknown-linux-musl.tar.gz"
 
+# Questie releases only bundles: Questie, QuestieDB and QuestieTrace at matching
+# versions. Questie refuses to start against a QuestieDB on another contract.
+[wow-questie]
+src.github = "Questie/Questie"
+src.prefix = "bundle/"
+fetch.url = "https://github.com/Questie/Questie/releases/download/bundle%2F$ver/Questie-$ver.zip"
+
 # CurseForge builds tagged with a 1.x game version (Forever and compatible Classic builds).
 [wow-bartender4]
 src.cmd = "scripts/cf-forever-latest bartender4"
