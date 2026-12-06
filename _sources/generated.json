@@ -473,6 +473,21 @@
         },
         "version": "9806/128/ProcDoc-v4.22.0.zip"
     },
+    "wow-questie": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "wow-questie",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-T3q77vQIq9FaZzt4rMMOPj1xnR+seZjDUxrmIif+ouk=",
+            "type": "url",
+            "url": "https://github.com/Questie/Questie/releases/download/bundle%2Fv12.18.0+v1.1.10/Questie-v12.18.0+v1.1.10.zip"
+        },
+        "version": "v12.18.0+v1.1.10"
+    },
     "wow-spoken-audio-gossip": {
         "cargoLock": null,
         "date": null,

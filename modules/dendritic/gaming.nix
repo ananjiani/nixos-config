@@ -752,8 +752,8 @@ _:
               wtfDir = "${cfg.wowForever.prefixPath}/pfx/drive_c/Program Files (x86)/World of Warcraft/_forever_/WTF";
               # Keep hand installs; Nix only resets the managed folders below.
               mutableAddOns = true;
-              # Upstream builds that ship a Forever (16001) TOC. QuestieDB stays out of Nix:
-              # Questie refuses to start, with a message, if the two drift onto different contracts.
+              # Upstream builds that ship a Forever (16001) TOC. Questie comes from its upstream
+              # bundle (nvfetcher wow-questie) so QuestieDB always matches its contract.
               addonPackages =
                 (with inputs.nix-warcraft.packages.${pkgs.stdenv.hostPlatform.system}; [
                   angleur
@@ -764,7 +764,6 @@ _:
                   forever-dungeon-journal
                   forever-loot-sparkles
                   opie
-                  questie
                   spoken
                   whats-training
                 ])
