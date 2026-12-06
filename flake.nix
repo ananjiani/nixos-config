@@ -44,7 +44,9 @@
     # Linux WoW launcher; gaming.nix patches it to leave nix-warcraft's addons alone.
     lightforge = {
       url = "github:LightforgeProject/lightforge";
-      inputs.nixpkgs.follows = "nixpkgs";
+      # Unstable, like the desktop: on stable's older glibc, Mesa's Vulkan driver
+      # fails to load and the GUI falls back to glitchy CPU rendering.
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
     emacs-overlay.url = "github:nix-community/emacs-overlay";
     doom-config = {
