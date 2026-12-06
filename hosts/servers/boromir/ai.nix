@@ -29,7 +29,9 @@ in
     enable = true;
     host = "0.0.0.0"; # Allow access from k8s pods
     port = 11434;
-    package = pkgs-stable.ollama-cuda; # CUDA-accelerated package (stable for cache hits)
+    # Unstable: stable 0.21.1 cannot pull qwen3-vl (registry answers 412). Not in
+    # public caches either way; NixCI builds it.
+    package = pkgs.ollama-cuda;
     loadModels = [
       "qwen3:8b"
       "qwen3:0.6b"
