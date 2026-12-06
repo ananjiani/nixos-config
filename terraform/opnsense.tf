@@ -837,14 +837,18 @@ resource "opnsense_kea_reservation" "steammachine" {
 # =============================================================================
 # DNS Configuration
 # =============================================================================
-# DNS is handled by AdGuard Home running on NixOS VMs (theoden, boromir, samwise)
-# with keepalived providing automatic failover via floating VIP 192.168.1.53.
-# DHCP hands out 192.168.1.53 as the DNS server (see dns_servers in kea_subnet).
+# DNS is handled by AdGuard Home on theoden, boromir, samwise and rivendell, with
+# keepalived floating VIP 192.168.1.53. LAN and Guest DHCP hand out the VIP; IoT
+# and Work get Quad9 (off-VPN by design). The router itself does not serve DNS:
+# its Unbound forwarded over WAN, outside Mullvad, and leaked every lookup.
 #
 # MANUAL STEPS REQUIRED:
-# 1. Disable Unbound: Services → Unbound DNS → Uncheck "Enable"
-# 2. Set OPNsense DNS: System → Settings → General → DNS servers: 192.168.1.1
-#    (Use router IP as fallback)
+# 1. Disable Unbound: Services → Unbound DNS → Uncheck "Enable". This also stops
+#    the router advertising itself as an IPv6 DNS server (RDNSS) on LAN.
+# 2. System → Settings → General → DNS servers (the router's own lookups):
+#      192.168.1.53 (gateway none), 194.242.2.2 and 9.9.9.9 (gateway WAN_DHCP).
+#    The WAN entries let the router resolve Mullvad relay hostnames at boot,
+#    before any tunnel is up. Never use 192.168.1.1 here.
 #    Uncheck "Allow DNS server list to be overridden by DHCP/PPP on WAN"
 
 # resource "opnsense_kea_reservation" "jellyfin" {

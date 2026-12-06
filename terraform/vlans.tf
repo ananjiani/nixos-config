@@ -627,8 +627,8 @@ resource "opnsense_firewall_filter" "iot_to_internet" {
 # =============================================================================
 # Work VLAN Firewall Rules (Sequence 300-399)
 # =============================================================================
-# Router DHCP only (no DNS to the router — OPNsense Unbound is stopped, so
-# 10.30.30.1:53 is dead). Hosts use public Quad9; DNS egress rides the
+# Router DHCP only (no DNS to the router; the router doesn't serve DNS to
+# clients). Hosts use public Quad9; DNS egress rides the
 # direct-WAN internet rule below. Everything private is blocked, then internet
 # via the WAN gateway — never the Mullvad gateway, so corporate VPN and SAML
 # MFA see a normal residential IP.
@@ -777,7 +777,7 @@ resource "opnsense_kea_subnet" "work" {
   description = "Work VLAN DHCP"
   pools       = [var.work_dhcp_pool]
   routers     = [var.work_gateway]
-  # Public Quad9 only — router DNS is dead (Unbound stopped). Matches
+  # Public Quad9 only, never router DNS. Matches
   # hosts/servers/denethor nameservers. Egress via work_to_internet WAN rule.
   dns_servers = ["9.9.9.9", "149.112.112.112"]
 }

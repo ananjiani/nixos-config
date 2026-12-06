@@ -67,6 +67,14 @@ The fix needed both a new endpoint and that relay's server public key. Changing 
 - Loki was returning 502, so router syslog was unavailable. Without the exporter metrics we'd have had no timeline.
 - If the outage had started while away from home, nothing would have alerted and nothing would have recovered on its own.
 
+## Follow-up Findings
+
+Hardening the router turned up more problems with the same shape: something quietly working around the VPN, or quietly broken with nobody looking.
+
+- **Router DNS leaked lookups.** OPNsense Unbound forwarded every query over WAN, outside Mullvad. Guest DHCP pointed at it, NixOS hosts listed it as a second nameserver, and the router advertised itself as an IPv6 DNS server (RDNSS) on LAN. On k3s nodes CoreDNS spreads queries across every resolver in `resolv.conf`, so about two of every three cluster lookups went to Unbound, not just fallbacks. Fixed by moving guest DNS to AdGuard (DNS-only firewall opening), IoT to Quad9, NixOS hosts to AdGuard-only resolver lists, and disabling Unbound.
+- **Guest and IoT could reach the router's UI and SSH.** Their "allow internet" rules allowed everything not blocked above them, and nothing blocked the router. Now blocked except DHCP.
+- **Loki had been down since 2026-10-06.** 14-day retention needed about 20Gi and filled its 20Gi PVC; a zero-byte index file then crash-looped it. `KubePersistentVolumeFillingUp` and `KubePodCrashLooping` fired for two months unnoticed. During repair, scaling the StatefulSet to 0 deleted the PVC (chart default `whenScaled: Delete`) and, through `reclaimPolicy: Delete`, the Longhorn volume and the snapshot taken minutes earlier. All lost data was already past retention. Fixed separately: 7-day retention and `enableStatefulSetAutoDeletePVC: false`.
+
 ## Is This a Pattern?
 
 - [ ] One-off: Correct and move on
@@ -82,11 +90,16 @@ Single points of failure that report "healthy" regardless of real state. Health 
 - [x] Add a second Mullvad tunnel on a different relay/provider and a VPN-only gateway group (primary + backup, no WAN member). Enable gateway monitoring on both through the tunnel. Tested: A down → B took over in ~33s; both down → blocked, 0 leaks; restored → back on A.
 - [x] Alert when a single tunnel gateway is unhealthy (`MullvadTunnelDown`, warning), so failover is visible. Gateway monitoring is now on, so this reflects the real tunnel.
 - [x] Add Gatus checks on erebor that resolve a public name through each AdGuard over Tailscale and notify erebor's ntfy directly.
-- [ ] Fix the Loki gateway 502.
-- [ ] Fix the stale `192.168.1.1` "AdGuard upstream" comments in `hosts/_profiles/base.nix` and `hosts/desktop/configuration.nix`.
+- [x] Stop router DNS leaking: guest DNS to AdGuard, IoT to Quad9, NixOS hosts AdGuard-only, block guest/IoT from the router.
+- [ ] Disable Unbound and remove the temporary guest/IoT router DNS rules once the NixOS change is deployed.
+- [x] Fix the Loki outage (separate PR: 7-day retention, keep PVC on scale-down).
+- [x] Fix the stale `192.168.1.1` "AdGuard upstream" comments.
+- [ ] Back up Longhorn volumes and router config backups to Backblaze. A Longhorn snapshot dies with its volume; it is not a backup.
 
 ## Lessons
 
 - If the LAN loses DNS but the router can still resolve, check IPv4 egress from a LAN host before touching AdGuard.
 - A WireGuard peer with handshake 0 and rx 0 is dead regardless of what the gateway page says. Check the endpoint against Mullvad's relay list before restarting anything.
 - Replacing a Mullvad relay means changing the endpoint and the server public key together, and updating `secret/terraform/mullvad` so Terraform doesn't undo it.
+- Any resolver that isn't AdGuard is a leak path. Check every place a DNS server gets handed out: DHCP per subnet, IPv6 router advertisements, and each host's own resolver list.
+- Before scaling a StatefulSet to 0, check `persistentVolumeClaimRetentionPolicy`. A snapshot on the same volume won't save you.
