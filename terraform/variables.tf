@@ -175,16 +175,16 @@ variable "wan_gateway_name" {
   default     = "WAN_DHCP"
 }
 
-variable "vpn6_gateway_name" {
-  description = "IPv6 VPN gateway group in OPNsense (Mullvad A tier 1, B tier 2, no WAN; created in UI)"
-  type        = string
-  default     = "Mullvad_Failover_V6"
-}
-
 variable "wan6_gateway_name" {
   description = "Name of the IPv6 WAN gateway in OPNsense"
   type        = string
   default     = "WAN_DHCP6"
+}
+
+variable "vpn6_gateway_name" {
+  description = "IPv6 VPN gateway group in OPNsense (Mullvad A tier 1, B tier 2, no WAN; created in UI)"
+  type        = string
+  default     = "Mullvad_Failover_V6"
 }
 
 # =============================================================================

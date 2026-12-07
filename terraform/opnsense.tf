@@ -126,20 +126,6 @@ resource "opnsense_firewall_alias" "vpn_exempt_devices" {
   ]
 }
 
-# Same devices by MAC, so their changing IPv6 addresses stay exempt too
-resource "opnsense_firewall_alias" "vpn_exempt_devices_mac" {
-  name        = "VPN_Exempt_MAC"
-  type        = "mac"
-  description = "VPN exempt devices by MAC (resolves IPv4 and IPv6)"
-  content = [
-    local.mac_addresses.chromecast,
-    local.mac_addresses.chromecast_eth,
-    local.mac_addresses.frodo,
-    local.mac_addresses.ammars_pc,
-    local.mac_addresses.phone,
-  ]
-}
-
 # IPv6 destinations that must not go through the VPN (LAN prefix is dynamic, so use the LAN net alias)
 resource "opnsense_firewall_alias" "local_v6" {
   name        = "local_v6"
@@ -488,61 +474,11 @@ resource "opnsense_firewall_filter" "lan_to_any" {
 }
 
 # -----------------------------------------------------------------------------
-# LAN IPv6: local first (so exempt devices keep local routing), exemptions, then VPN
+# LAN IPv6: local only. Internet IPv6 is rejected so clients fall back to IPv4
+# instantly (Happy Eyeballs). VPN exemption is per IPv4 address; IPv6 privacy
+# addresses rotate and can't be exempted reliably, so exempt devices' IPv6
+# leaked into Mullvad and tripped VPN blocks (postmortem 2026-12-07).
 # -----------------------------------------------------------------------------
-
-resource "opnsense_firewall_filter" "vpn_exempt_destinations_v6" {
-  count       = var.vpn_gateway_configured ? 1 : 0
-  enabled     = true
-  sequence    = 14
-  description = "VPN exempt IPv6: Route to specific destinations via WAN"
-
-  interface = {
-    interface = ["lan"]
-  }
-
-  filter = {
-    action      = "pass"
-    direction   = "in"
-    ip_protocol = "inet6"
-    protocol    = "TCP"
-
-    destination = {
-      net  = opnsense_firewall_alias.vpn_exempt_destinations.name
-      port = "443"
-    }
-  }
-
-  source_routing = {
-    gateway = var.wan6_gateway_name
-  }
-}
-
-resource "opnsense_firewall_filter" "vpn_exempt_lan_v6" {
-  count       = var.vpn_gateway_configured ? 1 : 0
-  enabled     = true
-  sequence    = 15
-  description = "VPN exempt IPv6: LAN devices bypass VPN"
-
-  interface = {
-    interface = ["lan"]
-  }
-
-  filter = {
-    action      = "pass"
-    direction   = "in"
-    ip_protocol = "inet6"
-    protocol    = "any"
-
-    source = {
-      net = opnsense_firewall_alias.vpn_exempt_devices_mac.name
-    }
-  }
-
-  source_routing = {
-    gateway = var.wan6_gateway_name
-  }
-}
 
 resource "opnsense_firewall_filter" "lan_to_local_v6" {
   count       = var.vpn_gateway_configured ? 1 : 0
@@ -566,11 +502,14 @@ resource "opnsense_firewall_filter" "lan_to_local_v6" {
   }
 }
 
-resource "opnsense_firewall_filter" "lan_to_any_v6" {
+# theoden's Cloudflare tunnel (edgeIPVersion = "6") times out through Mullvad on
+# both IPv4 and IPv6, so its edge connections go straight out WAN. This is the
+# server's own outbound link to Cloudflare, not client browsing.
+resource "opnsense_firewall_filter" "lan_cloudflare_tunnel_v6" {
   count       = var.vpn_gateway_configured ? 1 : 0
   enabled     = true
-  sequence    = 16
-  description = "Allow LAN IPv6 to any destination (via VPN)"
+  sequence    = 14
+  description = "Allow LAN IPv6 to Cloudflare tunnel edges (direct WAN)"
 
   interface = {
     interface = ["lan"]
@@ -580,15 +519,33 @@ resource "opnsense_firewall_filter" "lan_to_any_v6" {
     action      = "pass"
     direction   = "in"
     ip_protocol = "inet6"
-    protocol    = "any"
+    protocol    = "TCP/UDP"
+
+    destination = {
+      port = "7844"
+    }
   }
 
   source_routing = {
-    gateway = var.vpn6_gateway_name
+    gateway = var.wan6_gateway_name
+  }
+}
+
+resource "opnsense_firewall_filter" "lan_reject_ipv6_internet" {
+  count       = var.vpn_gateway_configured ? 1 : 0
+  enabled     = true
+  sequence    = 15
+  description = "Reject LAN IPv6 to internet (IPv4 only)"
+
+  interface = {
+    interface = ["lan"]
   }
 
-  internal_tagging = {
-    set_local = local.vpn_kill_switch_tag
+  filter = {
+    action      = "reject"
+    direction   = "in"
+    ip_protocol = "inet6"
+    protocol    = "any"
   }
 }
 
