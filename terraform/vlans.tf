@@ -186,30 +186,6 @@ resource "opnsense_firewall_filter" "guest_to_router_dhcp" {
   }
 }
 
-# Allow Guest to access router DNS. TEMPORARY: remove together with Unbound
-# (clients move to AdGuard via DHCP first, see guest_to_adguard_dns).
-resource "opnsense_firewall_filter" "guest_to_router_dns" {
-  count       = var.vlan_interfaces_configured ? 1 : 0
-  enabled     = true
-  sequence    = 101
-  description = "Allow Guest DNS"
-
-  interface = {
-    interface = [var.guest_interface]
-  }
-
-  filter = {
-    action    = "pass"
-    direction = "in"
-    protocol  = "UDP"
-
-    destination = {
-      net  = "(self)"
-      port = "53"
-    }
-  }
-}
-
 # Allow Guest mDNS for Chromecast discovery
 resource "opnsense_firewall_filter" "guest_mdns" {
   count       = var.vlan_interfaces_configured ? 1 : 0
@@ -233,7 +209,7 @@ resource "opnsense_firewall_filter" "guest_mdns" {
   }
 }
 
-# Guests may only use the router for DHCP (and DNS until Unbound is off); block its UI, SSH, etc.
+# Guests may only use the router for DHCP (above); block its UI, SSH, DNS, etc.
 resource "opnsense_firewall_filter" "guest_block_router" {
   count       = var.vlan_interfaces_configured ? 1 : 0
   enabled     = true
@@ -471,31 +447,7 @@ resource "opnsense_firewall_filter" "iot_to_router_dhcp" {
 }
 
 
-# Allow IoT to access router DNS. TEMPORARY: remove together with Unbound
-# (clients move to Quad9 via DHCP first).
-resource "opnsense_firewall_filter" "iot_to_router_dns" {
-  count       = var.vlan_interfaces_configured ? 1 : 0
-  enabled     = true
-  sequence    = 201
-  description = "Allow IoT DNS"
-
-  interface = {
-    interface = [var.iot_interface]
-  }
-
-  filter = {
-    action    = "pass"
-    direction = "in"
-    protocol  = "UDP"
-
-    destination = {
-      net  = "(self)"
-      port = "53"
-    }
-  }
-}
-
-# IoT may only use the router for DHCP (and DNS until Unbound is off); DNS goes to Quad9 over WAN.
+# IoT may only use the router for DHCP (above); DNS goes to Quad9 over WAN.
 resource "opnsense_firewall_filter" "iot_block_router" {
   count       = var.vlan_interfaces_configured ? 1 : 0
   enabled     = true
