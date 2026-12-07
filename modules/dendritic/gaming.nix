@@ -452,17 +452,42 @@ _:
             '';
           });
 
-      # Lightforge manages hand-installed addons; the patch keeps it off the folders
-      # nix-warcraft lists in .nix-wow-managed-addons (no adopt, replace or remove).
-      # It is written against the locked rev: a lightforge bump that breaks it fails CI.
+      # One GE-Proton for nix-warcraft, Lightforge and Lutris, bumped with nixpkgs.
+      wowProton = pkgs.proton-ge-bin;
+
+      # Lightforge launches WoW from nix-warcraft's prefix and Battle.net. Patches,
+      # written against the locked rev (a lightforge bump that breaks them fails CI):
+      # - nix-managed-addons: off the folders in .nix-wow-managed-addons
+      # - adopted-prefix: accept the real install where it expects its symlink
+      # It finds wowProton through STEAM_EXTRA_COMPAT_TOOLS_PATHS; the pin is in
+      # home.activation.lightforgeSharedPrefix.
       lightforge =
         let
           lf = inputs.lightforge.packages.${pkgs.stdenv.hostPlatform.system};
+          patched = lf.lightforge.override {
+            lightforge-unwrapped = lf.lightforge-unwrapped.overrideAttrs (old: {
+              patches = (old.patches or [ ]) ++ [
+                ../../pkgs/lightforge/nix-managed-addons.patch
+                ../../pkgs/lightforge/adopted-prefix.patch
+              ];
+            });
+          };
+          compatTools = pkgs.linkFarm "lightforge-compat-tools" [
+            {
+              name = wowProton.version;
+              path = wowProton.steamcompattool;
+            }
+          ];
         in
-        lf.lightforge.override {
-          lightforge-unwrapped = lf.lightforge-unwrapped.overrideAttrs (old: {
-            patches = (old.patches or [ ]) ++ [ ../../pkgs/lightforge/nix-managed-addons.patch ];
-          });
+        pkgs.symlinkJoin {
+          inherit (patched) name meta;
+          paths = [ patched ];
+          nativeBuildInputs = [ pkgs.makeWrapper ];
+          postBuild = ''
+            for bin in $out/bin/*; do
+              wrapProgram "$bin" --prefix STEAM_EXTRA_COMPAT_TOOLS_PATHS : ${compatTools}
+            done
+          '';
         };
 
       # nix-warcraft's launchers read this to find a runtime outside ~/.local/share/Steam.
@@ -573,6 +598,19 @@ _:
 
       config = lib.mkIf cfg.enable {
         home = {
+          # Point Lightforge at nix-warcraft's prefix (one prefix, one Battle.net)
+          # and pin it to wowProton. Lightforge writes its own config, so these
+          # top-level keys are set in place, only when the file already exists.
+          activation.lightforgeSharedPrefix = lib.mkIf cfg.wowForever.enable (
+            lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+              $DRY_RUN_CMD ${lib.getExe pkgs.python3} ${../../pkgs/lightforge/set-config.py} \
+                "${config.xdg.configHome}/lightforge/config.toml" \
+                prefix_dir=${cfg.wowForever.prefixPath} \
+                default_proton=${wowProton.version} \
+                battle_net_proton=${wowProton.version}
+            ''
+          );
+
           sessionVariables = {
             DXVK_HDR = "1";
             WINE_LARGE_ADDRESS_AWARE = "1";
@@ -736,7 +774,7 @@ _:
           wow = lib.mkIf cfg.wowForever.enable {
             enable = true;
             # Defaults read osConfig and nix-warcraft's own inputs, which standalone HM lacks.
-            protonPackage = pkgs.proton-ge-bin.steamcompattool;
+            protonPackage = wowProton.steamcompattool;
             uiLayoutName = "16:9";
             prefixDir = cfg.wowForever.prefixPath;
             # Back up WTF/Account to git after the game exits. The repo was seeded by hand:
