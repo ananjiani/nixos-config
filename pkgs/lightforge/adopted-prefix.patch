@@ -1,0 +1,33 @@
+diff --git a/crates/core/src/prefix.rs b/crates/core/src/prefix.rs
+index d415001..349621c 100644
+--- a/crates/core/src/prefix.rs
++++ b/crates/core/src/prefix.rs
+@@ -422,6 +422,11 @@ pub fn inspect_link(link: &Path, target: &Path) -> LinkState {
+     };
+ 
+     if !meta.file_type().is_symlink() {
++        // A prefix adopted from another launcher holds the install itself
++        // where Lightforge would put its symlink: already the right place.
++        if matches!((link.canonicalize(), target.canonicalize()), (Ok(a), Ok(b)) if a == b) {
++            return LinkState::Correct;
++        }
+         let empty = meta.is_dir()
+             && std::fs::read_dir(link).map(|mut d| d.next().is_none()).unwrap_or(false);
+         return if empty { LinkState::OccupiedEmpty } else { LinkState::Occupied };
+@@ -1009,6 +1014,16 @@ mod tests {
+         assert!(full.join("Data").is_dir());
+     }
+ 
++    #[test]
++    fn an_install_already_where_the_link_goes_is_correct() {
++        let root = tempfile::tempdir().unwrap();
++        let install = root.path().join("World of Warcraft");
++        std::fs::create_dir_all(install.join("_forever_")).unwrap();
++
++        assert_eq!(ensure_link(&install, &install).unwrap(), LinkState::Correct);
++        assert!(install.join("_forever_").is_dir(), "the install is left alone");
++    }
++
+     /// The drive is what makes the in-game shop render; `provision` runs
+     /// Proton, so it is tested here on its own.
+     #[test]

@@ -726,6 +726,7 @@
           in
           pkgs.runCommand "wow-addons-tests" { } ''
             ${pkgs.python3}/bin/python3 ${./pkgs/wow-addons/test.py} ${./scripts/cf-forever-latest} ${./pkgs/wow-addons/unpack.py}
+            ${pkgs.python3}/bin/python3 ${./pkgs/lightforge/set-config.py} --self-test
             ${pkgs.lua5_1}/bin/luac -p ${syndicator}/Syndicator/Search/CheckItem.lua
             ${pkgs.lua5_1}/bin/luac -p ${./modules/dendritic/wow-addons/QuestChain/QuestChain.lua} ${questLog}/ForeverQuestLog/Actions.lua
             ${pkgs.lua5_1}/bin/lua ${./tests/questchain.lua} ${./modules/dendritic/wow-addons/QuestChain/QuestChain.lua} ${questLog}/ForeverQuestLog/Actions.lua
