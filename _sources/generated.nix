@@ -35,15 +35,15 @@
   };
   jacktook = {
     pname = "jacktook";
-    version = "4e4a46b2b8700d8da5a8d8cce2a8462621bcb57c";
+    version = "3eacea970716325a48598ea3e9094706c2d3eb05";
     src = fetchFromGitHub {
       owner = "Sam-Max";
       repo = "plugin.video.jacktook";
-      rev = "4e4a46b2b8700d8da5a8d8cce2a8462621bcb57c";
+      rev = "3eacea970716325a48598ea3e9094706c2d3eb05";
       fetchSubmodules = false;
-      sha256 = "sha256-8B+fxT/7LZy4EzL/XZR50ckG8IORUOSyyydm5QnVlAw=";
+      sha256 = "sha256-uvGwGYGqd0UCiI/rmp/uXJoOd5tBNJKoD3bi/lPmmFM=";
     };
-    date = "2026-11-14";
+    date = "2026-12-02";
   };
   moondeck-buddy = {
     pname = "moondeck-buddy";
@@ -112,18 +112,18 @@
   };
   wow-atlasloot-forever = {
     pname = "wow-atlasloot-forever";
-    version = "9861/90/AtlasLoot-Classic-Forever-1.5.3-281126-16001.zip";
+    version = "10104/55/AtlasLoot-Classic-Forever-1.6.2-071226-16001.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/9861/90/AtlasLoot-Classic-Forever-1.5.3-281126-16001.zip";
-      sha256 = "sha256-Alk4PO70h5Nt/CsN7DP2dLAq7Mdi5rD4YffwFKmCvn8=";
+      url = "https://edge.forgecdn.net/files/10104/55/AtlasLoot-Classic-Forever-1.6.2-071226-16001.zip";
+      sha256 = "sha256-3rKO5NKdcAGKMHeFHq4KO3uuLXHJMz5fij4GO1Eg13k=";
     };
   };
   wow-auto-potion = {
     pname = "wow-auto-potion";
-    version = "9806/119/AutoPotion-4.1.3.zip";
+    version = "9965/338/AutoPotion-4.2.1.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/9806/119/AutoPotion-4.1.3.zip";
-      sha256 = "sha256-yTQE+c2ulUEdYp33U7rygJYv2Ff77flOt9FrTCpiDFU=";
+      url = "https://edge.forgecdn.net/files/9965/338/AutoPotion-4.2.1.zip";
+      sha256 = "sha256-kCpmYqjVo078dj2rAJ+B8tDwiwW5uWCFfW8UHp2pHUc=";
     };
   };
   wow-bartender4 = {
@@ -144,26 +144,26 @@
   };
   wow-blizzmove = {
     pname = "wow-blizzmove";
-    version = "9492/856/BlizzMove-v3.8.8.zip";
+    version = "9966/387/BlizzMove-v3.8.9.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/9492/856/BlizzMove-v3.8.8.zip";
-      sha256 = "sha256-VUQEFw1301vaBrnfW+yH2qA2Gpw+uuODuVUrCsE45EE=";
+      url = "https://edge.forgecdn.net/files/9966/387/BlizzMove-v3.8.9.zip";
+      sha256 = "sha256-n5vMsAXfG4o3cXjnLyuy1p1nNoyJK7Rv8onZm2qVSXA=";
     };
   };
   wow-cooldown-manager-centered = {
     pname = "wow-cooldown-manager-centered";
-    version = "9698/327/CooldownManagerCentered-v6.0.0.zip";
+    version = "9976/879/CooldownManagerCentered-v6.0.1.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/9698/327/CooldownManagerCentered-v6.0.0.zip";
-      sha256 = "sha256-8+BHi+a8hk7rP5Ucn3aAefrAgS7aKi61bhYOoOYlM9M=";
+      url = "https://edge.forgecdn.net/files/9976/879/CooldownManagerCentered-v6.0.1.zip";
+      sha256 = "sha256-Ih48cEvS1HicAFTPMIdcApoep8nlcBsR7TvR/VU7q00=";
     };
   };
   wow-details = {
     pname = "wow-details";
-    version = "9817/297/Details-Details.20261124.15450.172-4-g3a40ae5.zip";
+    version = "10096/660/Details-Details.20261206.15465.172.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/9817/297/Details-Details.20261124.15450.172-4-g3a40ae5.zip";
-      sha256 = "sha256-5f3a9ak0nn0BozSo5bwQipc/6SFoRn11ZhpOTwJVp0Y=";
+      url = "https://edge.forgecdn.net/files/10096/660/Details-Details.20261206.15465.172.zip";
+      sha256 = "sha256-khXyn/olLbJwT/HhztQ+JExthBYPDAPOIH5G0BeEm9I=";
     };
   };
   wow-dialogueui = {
@@ -176,18 +176,18 @@
   };
   wow-edit-mode-expanded = {
     pname = "wow-edit-mode-expanded";
-    version = "9830/963/EditModeExpanded-12.1-028.zip";
+    version = "9960/323/EditModeExpanded-12.1-029.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/9830/963/EditModeExpanded-12.1-028.zip";
-      sha256 = "sha256-fLfGlfB4ifRquWP1XhagXCLsKl/EpGIsXP5oudRIlBo=";
+      url = "https://edge.forgecdn.net/files/9960/323/EditModeExpanded-12.1-029.zip";
+      sha256 = "sha256-PeB3ASlA0GmLK9KSUTHLBf63dSRt1JLXJsCnyAiKOzI=";
     };
   };
   wow-forever-companion-discovery-journal = {
     pname = "wow-forever-companion-discovery-journal";
-    version = "9671/681/ForeverCompanion-3.3.1.zip";
+    version = "10030/805/ForeverCompanion-3.4.0.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/9671/681/ForeverCompanion-3.3.1.zip";
-      sha256 = "sha256-p004JCRaZGaloNLEr2s2UKKsTWfKgCP/ZEIoU/TCDBo=";
+      url = "https://edge.forgecdn.net/files/10030/805/ForeverCompanion-3.4.0.zip";
+      sha256 = "sha256-rruO7XcE++LsLhkTZvaZiBZ1D6JgVhYxhTsn5T3/7ng=";
     };
   };
   wow-forever-quest-log = {
@@ -200,26 +200,26 @@
   };
   wow-itemtree = {
     pname = "wow-itemtree";
-    version = "9810/572/ItemTree-v1.3.0-forever.zip";
+    version = "9981/851/ItemTree-v1.4.1-forever.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/9810/572/ItemTree-v1.3.0-forever.zip";
-      sha256 = "sha256-QYF1wSasGB21/hHeCADzSWWwxFOmrVQP9tWFZAVTGyg=";
+      url = "https://edge.forgecdn.net/files/9981/851/ItemTree-v1.4.1-forever.zip";
+      sha256 = "sha256-OgtOflvVECSDbQaa3l3wFdo9HqcoX/9r9mPVE0+t38g=";
     };
   };
   wow-leatrix-maps = {
     pname = "wow-leatrix-maps";
-    version = "9820/757/Leatrix_Maps-1.60.38-forever.zip";
+    version = "9959/95/Leatrix_Maps-1.60.39-forever.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/9820/757/Leatrix_Maps-1.60.38-forever.zip";
-      sha256 = "sha256-WrgTUffVId+gQGyRVp2K18XHbT8dZqyc73RIGzJImiI=";
+      url = "https://edge.forgecdn.net/files/9959/95/Leatrix_Maps-1.60.39-forever.zip";
+      sha256 = "sha256-/JBN5gbZfmm2F4wgi2b9YcCy9JHRCKZ0Pu/nq4VfFc0=";
     };
   };
   wow-leatrix-plus = {
     pname = "wow-leatrix-plus";
-    version = "9820/759/Leatrix_Plus-1.60.38-forever.zip";
+    version = "9976/767/Leatrix_Plus-1.60.40-forever.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/9820/759/Leatrix_Plus-1.60.38-forever.zip";
-      sha256 = "sha256-5hYmF6trnhcLvp4H0v/AmhR4oFaEe+0uFZuoCaY45Hs=";
+      url = "https://edge.forgecdn.net/files/9976/767/Leatrix_Plus-1.60.40-forever.zip";
+      sha256 = "sha256-Kyq7D7+hFiVbR0mVJnK3QCNtVPELFrj8qTHlqRRQcAk=";
     };
   };
   wow-macroforge = {
@@ -232,26 +232,26 @@
   };
   wow-openmap = {
     pname = "wow-openmap";
-    version = "9852/438/OpenMap-v0.8.14-forever.zip";
+    version = "10052/842/OpenMap-v0.8.17-forever.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/9852/438/OpenMap-v0.8.14-forever.zip";
-      sha256 = "sha256-UZXTynBGIkaNRIqtiDpM+XuQBegBmDZ0o+qNI3+FQQY=";
+      url = "https://edge.forgecdn.net/files/10052/842/OpenMap-v0.8.17-forever.zip";
+      sha256 = "sha256-R1pP0ehAnZHnaQaEUu0AU9dHJt8AOyNTTAZCUOWvr+4=";
     };
   };
   wow-pawn = {
     pname = "wow-pawn";
-    version = "9736/137/Pawn-2.14.8-Forever.zip";
+    version = "10043/397/Pawn-2.14.12-Forever.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/9736/137/Pawn-2.14.8-Forever.zip";
-      sha256 = "sha256-tsyhckZhTBKhwk9AT3D3NziXqWzGrH6ksNasO3V2JBk=";
+      url = "https://edge.forgecdn.net/files/10043/397/Pawn-2.14.12-Forever.zip";
+      sha256 = "sha256-4BFxzJaepsVZroSTB3eq6rNErV/wn4IajCMuqEAx/W0=";
     };
   };
   wow-platynator = {
     pname = "wow-platynator";
-    version = "9870/331/Platynator-550-4-g3a8a11e.zip";
+    version = "10098/953/Platynator-554-1-g75909e6.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/9870/331/Platynator-550-4-g3a8a11e.zip";
-      sha256 = "sha256-CPoNRHMxKtoa/OshI8Rn6oVD84qOz81vBEhe8r6KOrs=";
+      url = "https://edge.forgecdn.net/files/10098/953/Platynator-554-1-g75909e6.zip";
+      sha256 = "sha256-5oqjb0H4qXB0FqxNLiIfWh+H3Vae+NOOksldJU2h/pg=";
     };
   };
   wow-procdoc = {
@@ -272,42 +272,42 @@
   };
   wow-spoken-audio-gossip = {
     pname = "wow-spoken-audio-gossip";
-    version = "9763/871/SpokenQuestsAudioGossip-2.7.3.zip";
+    version = "9929/799/SpokenQuestsAudioGossip-3.0.0.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/9763/871/SpokenQuestsAudioGossip-2.7.3.zip";
-      sha256 = "sha256-8C8noD+pUTlN/YAKpY4cEBslKjoyvVSqAJvUMO7voZ4=";
+      url = "https://edge.forgecdn.net/files/9929/799/SpokenQuestsAudioGossip-3.0.0.zip";
+      sha256 = "sha256-udbCGC8hNs0wsaycXeP5qnt8HFZPVJJc30xo3md/VcI=";
     };
   };
   wow-spoken-audio-places = {
     pname = "wow-spoken-audio-places";
-    version = "9602/791/SpokenPlacesAudio-2.1.2.zip";
+    version = "9929/727/SpokenPlacesAudio-2.1.3.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/9602/791/SpokenPlacesAudio-2.1.2.zip";
-      sha256 = "sha256-JcHnTY7KjjU0K22fiL/C/mJWRA/cyeLJVzGcXJjyMNM=";
+      url = "https://edge.forgecdn.net/files/9929/727/SpokenPlacesAudio-2.1.3.zip";
+      sha256 = "sha256-Qpm+jpuLWG1andIasXNACoFC6XCc2N7fKGPez4mKm/U=";
     };
   };
   wow-spoken-audio-quests-alliance = {
     pname = "wow-spoken-audio-quests-alliance";
-    version = "9763/845/SpokenQuestsAudioAlliance-2.7.3.zip";
+    version = "9929/720/SpokenQuestsAudioAlliance-3.0.0.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/9763/845/SpokenQuestsAudioAlliance-2.7.3.zip";
-      sha256 = "sha256-9heSQBuMwFm93l/YizL/FPWsvW6ySlcAlOQvV7JbLO8=";
+      url = "https://edge.forgecdn.net/files/9929/720/SpokenQuestsAudioAlliance-3.0.0.zip";
+      sha256 = "sha256-epwHsAqQWCBq2HKRtycSoXoLb66nP21ri+zn0g+CZD4=";
     };
   };
   wow-spoken-audio-quests-horde = {
     pname = "wow-spoken-audio-quests-horde";
-    version = "9763/852/SpokenQuestsAudioHorde-2.7.3.zip";
+    version = "9929/723/SpokenQuestsAudioHorde-3.0.0.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/9763/852/SpokenQuestsAudioHorde-2.7.3.zip";
-      sha256 = "sha256-8WATN9j4QpqYVvumm2pWBJCTR6JVcnvpuS2irWCw3I4=";
+      url = "https://edge.forgecdn.net/files/9929/723/SpokenQuestsAudioHorde-3.0.0.zip";
+      sha256 = "sha256-ki7/6TDJE9Lo4fzg5WF16f/k18Pbo/fz3Riv5/hauBA=";
     };
   };
   wow-spoken-audio-quests-shared = {
     pname = "wow-spoken-audio-quests-shared";
-    version = "9763/885/SpokenQuestsAudioShared-2.7.3.zip";
+    version = "9929/789/SpokenQuestsAudioShared-3.0.0.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/9763/885/SpokenQuestsAudioShared-2.7.3.zip";
-      sha256 = "sha256-zaCwL+rbva+0D6IhI5lC+EjD72IkQSr/vGSLF7jhWAg=";
+      url = "https://edge.forgecdn.net/files/9929/789/SpokenQuestsAudioShared-3.0.0.zip";
+      sha256 = "sha256-iPgaY3d/HaAVRCfIKdxG5xe9YVgtsTQ0Q3yOOXirIDY=";
     };
   };
   wow-spoken-audio-readables = {
@@ -320,10 +320,10 @@
   };
   wow-total-rp-3 = {
     pname = "wow-total-rp-3";
-    version = "9546/499/totalRP3-3.5.5.zip";
+    version = "10103/453/totalRP3-3.5.7.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/9546/499/totalRP3-3.5.5.zip";
-      sha256 = "sha256-Mf6JxQMUc2CsNjOvUSKY9Iz0sBF08n1ydrPKzNBeS7Q=";
+      url = "https://edge.forgecdn.net/files/10103/453/totalRP3-3.5.7.zip";
+      sha256 = "sha256-PsDnyMq+fPgr5IYjzc6POk19AnalFB95uCFJlaSXw1M=";
     };
   };
   wow-total-rp-3-extended = {
@@ -336,18 +336,18 @@
   };
   wow-total-rp-3-unit-frames = {
     pname = "wow-total-rp-3-unit-frames";
-    version = "9722/108/totalRP3_UnitFrames-1.1.4e.zip";
+    version = "9959/248/totalRP3_UnitFrames-1.1.5.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/9722/108/totalRP3_UnitFrames-1.1.4e.zip";
-      sha256 = "sha256-YGgRuLbglkYS/ToSY4D0FyExc0QIZtyhvFyDmPM0Yt0=";
+      url = "https://edge.forgecdn.net/files/9959/248/totalRP3_UnitFrames-1.1.5.zip";
+      sha256 = "sha256-VNaVPqML+ht5X2klJWHeRW8BEuiVqkxkKlyZCZxjr7o=";
     };
   };
   wow-wim-3 = {
     pname = "wow-wim-3";
-    version = "9805/966/WIM-3.19.10-1-gea43926.zip";
+    version = "9983/259/WIM-3.20.1.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/9805/966/WIM-3.19.10-1-gea43926.zip";
-      sha256 = "sha256-SJVDl4C3A4m1/k6iQz6gsN6Q1d7lTMVkz2Hrfz4JFsM=";
+      url = "https://edge.forgecdn.net/files/9983/259/WIM-3.20.1.zip";
+      sha256 = "sha256-plCU7PAvD4se+oBAXlq1UoC5vBDHP9MpOtq0K5hAAAU=";
     };
   };
 }
