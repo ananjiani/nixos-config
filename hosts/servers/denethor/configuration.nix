@@ -226,9 +226,16 @@
 
   # AD DFS referrals need kernel DNS upcalls to resolve their target servers.
   environment = {
-    etc."request-key.conf".text = ''
-      create dns_resolver * * ${pkgs.keyutils}/bin/key.dns_resolver %k
-    '';
+    etc = {
+      "request-key.conf".text = ''
+        create dns_resolver * * ${pkgs.keyutils}/bin/key.dns_resolver %k
+      '';
+      # Blank new tabs: the MSN feed on Edge's New Tab page, left open in the
+      # always-on agent browser, leaked to ~4 GB and starved the host.
+      "opt/edge/policies/managed/new-tab.json".text = builtins.toJSON {
+        NewTabPageLocation = "about:blank";
+      };
+    };
     systemPackages = with pkgs; [
       cifs-utils
       keyutils
@@ -296,7 +303,10 @@
             PartOf = [ "graphical-session.target" ];
           };
           Service = {
-            ExecStart = "${pkgs.microsoft-edge}/bin/microsoft-edge --remote-debugging-address=127.0.0.1 --remote-debugging-port=9222 --user-data-dir=%h/.local/share/edge-agent --no-first-run --no-default-browser-check";
+            # Safety net: cap each tab's JS heap so one leaky page (the New Tab feed grew
+            # to ~4 GB) crashes alone instead of starving the host. MemoryMax can't do this because
+            # Edge moves itself out of this unit into its own app scope.
+            ExecStart = "${pkgs.microsoft-edge}/bin/microsoft-edge --remote-debugging-address=127.0.0.1 --remote-debugging-port=9222 --user-data-dir=%h/.local/share/edge-agent --no-first-run --no-default-browser-check --js-flags=--max-old-space-size=1536";
             Environment = [
               "DISPLAY=:0"
               "XAUTHORITY=%h/.Xauthority"
