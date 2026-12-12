@@ -25,7 +25,7 @@ spec:
       initContainers:
         # Seeds the DeepSeek key from OpenBao and, on first start only, the UI defaults
         - name: seed-secrets
-          image: ghcr.io/sillytavern/sillytavern:1.18.0
+          image: ghcr.io/sillytavern/sillytavern:1.19.1
           securityContext:
             runAsUser: 1000
             runAsGroup: 1000
@@ -92,7 +92,7 @@ spec:
               readOnly: true
       containers:
         - name: sillytavern
-          image: ghcr.io/sillytavern/sillytavern:1.18.0
+          image: ghcr.io/sillytavern/sillytavern:1.19.1
           ports:
             - name: http
               containerPort: 8000
