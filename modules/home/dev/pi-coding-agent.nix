@@ -708,6 +708,7 @@ let
           "opencode-go/deepseek-v4-pro"
           "opencode-go/deepseek-v4-flash"
           "openai-codex/gpt-6.1-sol"
+          "openai-codex/gpt-6.3-astra"
           "claude-bridge/claude-opus-5-5"
         ];
         blockedPrefixes = [
@@ -763,54 +764,8 @@ let
   # portable hosts ship no /run/secrets strings. OAuth/default Pi providers
   # stay always-on. Passed to programs.pi-coding-agent.models (official HM
   # writes models.json).
-  #
-  # openai-codex is ALWAYS-ON: GPT-6.1 Sol is not in Pi 0.84.4's built-in
-  # registry, so we declare the custom model here until Pi's catalog exposes
-  # 6.1. Homelab providers stay behind the enable gate and merge with `//`.
-  # Portable hosts therefore still get openai-codex, never an empty map.
   piModelSettings = {
-    providers = {
-      "openai-codex" = {
-        baseUrl = "https://chatgpt.com/backend-api";
-        api = "openai-codex-responses";
-        models = [
-          {
-            id = "gpt-6.1-sol";
-            name = "GPT-6.1 Sol";
-            api = "openai-codex-responses";
-            reasoning = true;
-            input = [
-              "text"
-              "image"
-            ];
-            contextWindow = 272000;
-            maxTokens = 128000;
-            thinkingLevelMap = {
-              off = null;
-              minimal = null;
-              low = "low";
-              medium = "medium";
-              high = "high";
-              xhigh = "xhigh";
-              max = "max";
-            };
-            cost = {
-              input = 2;
-              cacheRead = 0.1;
-              cacheWrite = 2.5;
-              output = 10;
-            };
-            compat = {
-              supportsOpenAIGrammarTools = true;
-              supportsAdditionalTools = true;
-              supportsToolSearch = true;
-              supportsMidConvoSystemMessages = true;
-            };
-          }
-        ];
-      };
-    }
-    // (
+    providers =
       if cfg.homelabProviders.enable then
         {
           # Use pi's built-in kimi-coding provider (see pi-mono
@@ -875,8 +830,7 @@ let
           };
         }
       else
-        { }
-    );
+        { };
   };
 
   # Thin wrapper around pkgs.llm-agents.pi so we can inject CUA env
