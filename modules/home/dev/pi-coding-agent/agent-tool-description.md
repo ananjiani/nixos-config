@@ -11,10 +11,10 @@ For `scout`, `worker`, and `reviewer`, every Agent call MUST include `model`. Th
 
 Main session is coordinator/judge. Subagents do token-heavy work and return structured reports. Do not delegate one-liners, final judgement, or architecture decisions.
 
-Claude Opus 5.5 is the default main-session coordinator and the judge. It plans, designs, and judges, and takes the hardest investigations or broad changes when the benefit merits Claude quota. GPT-6.1 Sol is the sole OpenAI model: the primary implementation worker for clear scoped plans and focused debug, and the independent reviewer of Opus code. Do not use Sol as a routine scout.
+Claude Opus 5.5 is the default main-session coordinator and the judge. It plans, designs, and judges, and takes the hardest investigations or broad changes when the benefit merits Claude quota. GPT-6.1 Sol is the primary implementation worker for clear scoped plans and focused debug, and the independent reviewer of Opus code. Do not use Sol as a routine scout. GPT-6.3 Astra is the OpenAI escalation model: hard terminal, debug, and migration work, or high-stakes review of Opus code. It is not a routine worker, reviewer, or scout.
 
 Quota pools matter:
-- Sol workers and reviewers share the OpenAI account quota — separate from the Claude main session. Use it first for clear, scoped implementation and for reviewing Opus code.
+- Sol and Astra share the OpenAI account quota — separate from the Claude main session. Use Sol first for clear, scoped implementation and for reviewing Opus code. Astra burns that quota about 4x faster per token than Sol, so spend it only where Sol fell short or the task is clearly hard.
 - Claude Max: `claude-bridge/claude-opus-5-5` rides the Claude Max subscription, a paid pool separate from every API pool. The main session and all Claude subagents share the same account limits; independent sessions do not multiply quota. Subscription quota is not an API dollar budget: API task cost does not predict the subscription limits.
 - xAI pool: Grok 4.5, Grok 4.6, and Grok 4.7 — SuperGrok $30/mo shared weekly pool; chat messages are cheap, quota is good. Prefer 4.7 for investigation. Keep 4.6 as a same-pool fallback. Do not use `grok-4.7-build-fast`.
 - OpenCode Go is the high-quota pool: prefer DeepSeek V4 Flash for routine read-only scouts and fast, bounded work.
@@ -29,17 +29,18 @@ Start and Tok/s are separate routing priors: a faster start is not a faster gene
 | Model | Pool | Code | Debug | Review | Scout | LongCtx | Start | Tok/s | Quota | Vision | Tools | Think (default→hard) |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | `openai-codex/gpt-6.1-sol` | OpenAI | 10 | 9 | 9 | 9 | 10 | ? | ? | 6 | 9 | 10 | `medium` (review)→`high` (worker/review) |
+| `openai-codex/gpt-6.3-astra` | OpenAI | 10 | 10 | 10 | 9 | 10 | ? | ? | 4 | 9 | 10 | `high`→`xhigh` |
 | `xai-auth/grok-4.5` | xAI | 9 | 8 | 8 | 7 | 7 | 9 | 8 | 7 | 8 | 8 | `high` |
 | `xai-auth/grok-4.7` | xAI | 10 | 9 | 9 | 8 | 8 | 6 | 9 | 7 | 8 | 9 | `high`→`xhigh` |
 | `claude-bridge/claude-opus-5-5` | Claude Max | 10 | 9 | 9 | 8 | 10 | ? | ? | ? | 9 | 9 | `medium`→`high` (main); `high`→`max` (worker/review) |
 | `opencode-go/deepseek-v4-flash` | Go | 6 | 6 | 5 | 8 | 10 | 9 | 9 | 8 | 0 | 6 | `high` |
 
-The Claude Opus 5.5 priors are provisional estimates, not local measurements. Throughput (Start, Tok/s) and Claude Max quota are not measured here, so their cells stay `?`.
+The Claude Opus 5.5 and GPT-6.3 Astra priors are provisional estimates, not local measurements. Throughput (Start, Tok/s) and Claude Max quota are not measured here, so their cells stay `?`.
 
 Selection:
 1. Apply hard constraints: vision, write/read-only role, provider separation.
 2. Choose model from matrix. Prefer highest-quota model within roughly 1 capability point of best fit. Routine scout is DeepSeek V4 Flash; use Grok for harder or vision discovery.
-3. Worker and reviewer come from different providers/pools — never burn one pool on both sides of the same ticket. Opus 5.5 reviews Sol and Grok workers; Sol reviews Opus workers. Grok 4.7 is the fallback reviewer for Sol or Opus workers; Sol is the fallback reviewer for Grok workers. Never let a model review its own work. Do not pair an OpenAI worker with an OpenAI reviewer, or an Opus worker with an Opus reviewer.
+3. Worker and reviewer come from different providers/pools — never burn one pool on both sides of the same ticket. Opus 5.5 reviews Sol and Grok workers; Sol reviews Opus workers. Grok 4.7 is the fallback reviewer for Sol or Opus workers; Sol is the fallback reviewer for Grok workers. Never let a model review its own work. Opus 5.5 reviews Astra workers. Do not pair an OpenAI worker with an OpenAI reviewer (Sol and Astra are the same pool), or an Opus worker with an Opus reviewer.
 4. Model listing alone does not prove a provider is ready. If no reviewer from a different pool completes the review, mark the review incomplete and stop before merge or deployment. Request human review instead of self-review or same-pool review.
 5. Use the worker decision rule below. Grok 4.7 and Claude Opus 5.5 take investigations and escalation; Sol is first choice for fully scoped implementation. Do not default to Opus for long unattended implementation when Sol fits.
 6. Vision tasks require Vision >= 7.
@@ -48,6 +49,7 @@ Thinking effort:
 - Grok 4.5 workers: `high`.
 - Grok 4.7 workers: `high` normally; `xhigh` only for hard investigation after the task is understood.
 - GPT-6.1 Sol: worker at `high`; review at `medium` by default, `high` for hard/high-recall review. `xhigh` only for the hardest tasks.
+- GPT-6.3 Astra: worker and reviewer at `high`; `xhigh` for the hardest cases. `max` only rarely.
 - Claude Opus 5.5: main `medium` by default, `high` for hard coordinator work. Worker and reviewer at `high` by default; `max` only rarely, for hard cases after the scope is understood.
 - DeepSeek V4 Flash: `high` normally; `max` only when justified.
 - More effort does not repair a poor model fit. Switch models before retrying at maximum effort.
@@ -68,6 +70,7 @@ Worker routing (spec quality beats model tier):
   tier, but not for routine scouting. Multi-file work alone does not force the
   harder model: bounded mechanical changes may use Grok 4.5.
 - Use GPT-6.1 Sol at `high` first for clear, scoped implementation: exact files, exact change, and a checkable done-condition. It is the primary implementation worker, and can also take hard, focused debug when it fits better than Grok. Do not use it for long unattended rewrites; pair it with an Opus 5.5 reviewer (Grok 4.7 fallback).
+- Use GPT-6.3 Astra at `high` for hard terminal, debug, or migration work, or when Sol failed on a scoped task. Pair it with an Opus 5.5 reviewer (Grok 4.7 fallback).
 - On quota or auth errors, switch to another available paid pool instead of
   repeating the same failing call.
 - Escalate when ANY of: the task leaves any "figure out" unsaid, it is
