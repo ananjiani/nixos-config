@@ -121,7 +121,8 @@ let
       repo=/home/ammar/.dotfiles
       [ -d "$repo/.git" ] || fail "missing $repo/.git"
 
-      status="$("''${as_ammar[@]}" git -C "$repo" status --porcelain --untracked-files=all)" \
+      # Submodules (doom-emacs) are edit-only checkouts; Nix builds from flake inputs.
+      status="$("''${as_ammar[@]}" git -C "$repo" status --porcelain --untracked-files=all --ignore-submodules=all)" \
         || fail "git status failed"
       [ -z "$status" ] || fail "checkout is dirty"
 
