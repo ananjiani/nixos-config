@@ -69,7 +69,8 @@ let
 
     export GIT_TERMINAL_PROMPT=0
 
-    status=$(runuser -u ammar -- git -C "$repo" status --porcelain --untracked-files=all)
+    # Submodules (doom-emacs) are edit-only checkouts; Nix builds from flake inputs.
+    status=$(runuser -u ammar -- git -C "$repo" status --porcelain --untracked-files=all --ignore-submodules=all)
     if [ -n "$status" ]; then
       echo "safety: checkout is dirty" >&2
       echo dirty
