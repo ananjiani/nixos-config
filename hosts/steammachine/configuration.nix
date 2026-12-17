@@ -148,15 +148,12 @@
     desktopManager.plasma6.enable = true;
     pipewire = {
       alsa.support32Bit = true;
-      # libcamera 0.8 replaced libcamera::Span with std::span; keep Jovian's audio patches.
+      # Jovian's pipewire fork lags libcamera's API and breaks on bumps; no camera here.
       package = lib.mkForce (
         pkgs.jovianPackages.pipewire.overrideAttrs (old: {
-          postPatch = (old.postPatch or "") + ''
-            substituteInPlace spa/plugins/libcamera/libcamera-source.cpp \
-              --replace-fail '#include <optional>' '#include <optional>
-            #include <span>' \
-              --replace-fail 'libcamera::Span' 'std::span'
-          '';
+          mesonFlags = map (
+            f: if f == "-Dlibcamera=enabled" then "-Dlibcamera=disabled" else f
+          ) old.mesonFlags;
         })
       );
     };
