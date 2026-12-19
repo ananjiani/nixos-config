@@ -240,13 +240,22 @@
   };
 
   # ── Bootloader (GRUB + EFI — Steam Deck standard) ─────────────────
-  boot.loader = {
-    grub = {
-      enable = true;
-      efiSupport = true;
-      device = "nodev";
-      efiInstallAsRemovable = true;
+  boot = {
+    loader = {
+      grub = {
+        enable = true;
+        efiSupport = true;
+        device = "nodev";
+        efiInstallAsRemovable = true;
+      };
     };
+    # shortcut: GitHub 429s codeload tarballs of the Jovian kernel repo; a git clone of the
+    # same tag gives the same hash. Drop once the tarball downloads again.
+    kernelPackages = pkgs.linuxPackagesFor (
+      pkgs.jovianPackages.linux.override {
+        fetchFromGitHub = args: pkgs.fetchFromGitHub (args // { forceFetchGit = true; });
+      }
+    );
   };
 
   system.stateVersion = "25.11";
