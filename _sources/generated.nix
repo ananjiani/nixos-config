@@ -110,6 +110,14 @@
       sha256 = "sha256-373fCM4X2Dxn3Qso3oiqm+rxxL12ay4oZZMLanGPXDo=";
     };
   };
+  tsm-app = {
+    pname = "tsm-app";
+    version = "1.0.17";
+    src = fetchurl {
+      url = "https://tsm-desktop-app-builds-production.nyc3.cdn.digitaloceanspaces.com/versions/1.0.17/TradeSkillMaster.AppImage";
+      sha256 = "sha256-TRGQfn4uoU4DoUDnBDYh3P/CuETVwHDC2vlBRyxnw9Q=";
+    };
+  };
   wow-atlasloot-forever = {
     pname = "wow-atlasloot-forever";
     version = "10292/349/AtlasLoot-Classic-Forever-1.6.9-141226-16001.zip";

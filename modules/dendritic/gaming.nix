@@ -490,6 +490,54 @@ _:
           '';
         };
 
+      # The official TSM Desktop app (Electron AppImage). It cannot update itself from
+      # the store; nvfetcher bumps it.
+      tsmApp =
+        let
+          inherit (sources.tsm-app) version src;
+          pname = "tradeskillmaster";
+          contents = pkgs.appimageTools.extract { inherit pname version src; };
+        in
+        pkgs.appimageTools.wrapType2 {
+          inherit pname version src;
+          extraInstallCommands = ''
+            install -Dm444 ${contents}/TradeSkillMaster.desktop $out/share/applications/tradeskillmaster.desktop
+            substituteInPlace $out/share/applications/tradeskillmaster.desktop \
+              --replace-fail 'Exec=AppRun' 'Exec=tradeskillmaster'
+            install -Dm444 ${contents}/tradeskillmaster.png $out/share/pixmaps/tradeskillmaster.png
+          '';
+        };
+
+      # Lightforge with TSM beside it. TSM opens with Lightforge (so prices sync before
+      # login) and closes after it, but only once WoW is gone plus a few minutes for
+      # TSM to pick up what the game saved at logout. A TSM already running is left alone.
+      lightforgeWithTsm = pkgs.writeShellApplication {
+        name = "lightforge-with-tsm";
+        runtimeInputs = [
+          pkgs.procps
+          pkgs.coreutils
+        ];
+        text = ''
+          # Electron's main process is the oldest one; comm is cut to 15 characters.
+          started=""
+          if ! pgrep -x tradeskillmaste >/dev/null; then
+            ${lib.getExe tsmApp} --no-sandbox >/dev/null 2>&1 &
+            started=1
+          fi
+          status=0
+          ${lib.getExe' lightforge "lightforge-gui"} "$@" || status=$?
+          if [ -n "$started" ]; then
+            # Detached, so a terminal launch returns as soon as Lightforge closes.
+            (
+              while pgrep -fi 'wow\.exe' >/dev/null; do sleep 15; done
+              sleep 300
+              pkill -o -x tradeskillmaste || true
+            ) >/dev/null 2>&1 &
+          fi
+          exit "$status"
+        '';
+      };
+
       # nix-warcraft's launchers read this to find a runtime outside ~/.local/share/Steam.
       wowRuntimeEnv = lib.optionalAttrs (cfg.wowForever.enable && cfg.wowForever.steamRuntime != null) {
         STEAM_RUNTIME_ENTRY_POINT = cfg.wowForever.steamRuntime;
@@ -625,8 +673,10 @@ _:
               "wow-battlenet"
               "wow-battlenet-install"
               "wow-forever"
-              "lightforge-gui"
             ] (cmd: "env VKD3D_CONFIG=single_queue /run/wrappers/bin/mullvad-exclude ${cmd}")
+            // {
+              lightforge-gui = "env VKD3D_CONFIG=single_queue /run/wrappers/bin/mullvad-exclude lightforge-with-tsm";
+            }
           );
 
           packages =
@@ -656,6 +706,8 @@ _:
             ]
             ++ lib.optionals cfg.wowForever.enable [
               lightforge
+              lightforgeWithTsm
+              tsmApp
             ]
             ++ lib.optionals cfg.octowow.enable [
               octowow
@@ -677,7 +729,7 @@ _:
           "pro.tuxcore.Lightforge" = {
             name = "Lightforge";
             genericName = "Battle.net Games Launcher";
-            exec = "env VKD3D_CONFIG=single_queue /run/wrappers/bin/mullvad-exclude lightforge-gui";
+            exec = "env VKD3D_CONFIG=single_queue /run/wrappers/bin/mullvad-exclude lightforge-with-tsm";
             icon = "pro.tuxcore.Lightforge";
             categories = [ "Game" ];
             settings.StartupWMClass = "pro.tuxcore.Lightforge";

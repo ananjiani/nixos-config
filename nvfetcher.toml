@@ -24,6 +24,11 @@ src.webpage = "https://tlopo.com/play/?update=1"
 src.regex = "TLOPO_win64_setup_([0-9.]+)\\.exe"
 fetch.url = "https://download.tlopo.com/TLOPO_win64_setup_$ver.exe"
 
+# The official TSM Desktop app. Its Linux download link redirects to the versioned build.
+[tsm-app]
+src.cmd = "curl -fsS -o /dev/null -w '%{redirect_url}' https://desktop-backend.tradeskillmaster.com/app-downloads/linux | sed -E 's|.*/versions/([0-9.]+)/.*|\\1|'"
+fetch.url = "https://tsm-desktop-app-builds-production.nyc3.cdn.digitaloceanspaces.com/versions/$ver/TradeSkillMaster.AppImage"
+
 [jacktook]
 src.git = "https://github.com/Sam-Max/plugin.video.jacktook.git"
 src.branch = "main"
