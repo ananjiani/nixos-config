@@ -509,28 +509,36 @@ _:
         };
 
       # Lightforge with TSM beside it. TSM opens with Lightforge (so prices sync before
-      # login) and closes after it, but only once WoW is gone plus a few minutes for
-      # TSM to pick up what the game saved at logout. A TSM already running is left alone.
+      # login) and closes once Lightforge and WoW have both been gone for five minutes,
+      # time for TSM to pick up what the game saved at logout. Reopening Lightforge in
+      # that window keeps it open. A TSM already running is left alone.
       lightforgeWithTsm = pkgs.writeShellApplication {
         name = "lightforge-with-tsm";
         runtimeInputs = [
           pkgs.procps
           pkgs.coreutils
+          pkgs.util-linux
         ];
         text = ''
-          # Electron's main process is the oldest one; comm is cut to 15 characters.
+          busy() { pgrep -x lightforge-gui >/dev/null || pgrep -fi 'wow\.exe' >/dev/null; }
+          # comm is cut to 15 characters; Electron's main process is the oldest.
           started=""
           if ! pgrep -x tradeskillmaste >/dev/null; then
-            ${lib.getExe tsmApp} --no-sandbox >/dev/null 2>&1 &
+            # Own session: closing a terminal that ran this must not take TSM with it.
+            setsid -f ${lib.getExe tsmApp} --no-sandbox >/dev/null 2>&1
             started=1
           fi
           status=0
           ${lib.getExe' lightforge "lightforge-gui"} "$@" || status=$?
           if [ -n "$started" ]; then
-            # Detached, so a terminal launch returns as soon as Lightforge closes.
+            # Detached and deaf to SIGHUP, so a terminal launch returns and may close.
             (
-              while pgrep -fi 'wow\.exe' >/dev/null; do sleep 15; done
-              sleep 300
+              trap "" HUP
+              while :; do
+                while busy; do sleep 15; done
+                sleep 300
+                busy || break
+              done
               pkill -o -x tradeskillmaste || true
             ) >/dev/null 2>&1 &
           fi
