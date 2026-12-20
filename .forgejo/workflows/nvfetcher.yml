@@ -3,7 +3,7 @@ name: Update nvfetcher sources
 on:
   workflow_dispatch:
   schedule:
-    - cron: "30 5 * * 1" # Weekly Monday 5:30am (offset from Renovate's daily 5am)
+    - cron: "30 5 * * *" # Daily 5:30am (offset from Renovate's daily 5am)
 
 jobs:
   update:

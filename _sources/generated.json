@@ -188,6 +188,21 @@
         },
         "version": "1.7.21"
     },
+    "tsm-app": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "tsm-app",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-TRGQfn4uoU4DoUDnBDYh3P/CuETVwHDC2vlBRyxnw9Q=",
+            "type": "url",
+            "url": "https://tsm-desktop-app-builds-production.nyc3.cdn.digitaloceanspaces.com/versions/1.0.17/TradeSkillMaster.AppImage"
+        },
+        "version": "1.0.17"
+    },
     "wow-atlasloot-forever": {
         "cargoLock": null,
         "date": null,
