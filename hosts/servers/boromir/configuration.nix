@@ -12,7 +12,7 @@
     inputs.quadlet-nix.nixosModules.quadlet
     ../../../modules/nixos/nfs-client.nix
     ../../../modules/nixos/networking.nix
-    ../../../modules/nixos/nvidia.nix # GPU support for Ollama
+    ../../../modules/nixos/nvidia.nix # GPU for Whisper transcription
     ./ai.nix
   ];
 
@@ -64,13 +64,7 @@
     algorithm = "zstd";
   };
 
-  networking = {
-    hostName = "boromir";
-    firewall.allowedTCPPorts = [
-      11434
-      8188
-    ]; # Ollama API + ComfyUI
-  };
+  networking.hostName = "boromir";
 
   services = {
     # Health check for the Whisper VIP: the local wyoming-whisper must accept

@@ -192,10 +192,6 @@ in
                 answer = "192.168.1.52";
               }
               {
-                domain = "ai.dimensiondoor.xyz";
-                answer = "192.168.1.52";
-              }
-              {
                 domain = "sillytavern.dimensiondoor.xyz";
                 answer = "192.168.1.52";
               }
@@ -205,10 +201,6 @@ in
               }
               {
                 domain = "home.dimensiondoor.xyz";
-                answer = "192.168.1.52";
-              }
-              {
-                domain = "bifrost.dimensiondoor.xyz";
                 answer = "192.168.1.52";
               }
               {
@@ -308,10 +300,6 @@ in
               }
               {
                 domain = "holmes.lan";
-                answer = "192.168.1.52";
-              }
-              {
-                domain = "bifrost.lan";
                 answer = "192.168.1.52";
               }
               {

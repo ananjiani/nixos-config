@@ -6,7 +6,6 @@
       "https://doom-emacs-unstraightened.cachix.org"
       "https://hyprland.cachix.org"
       "https://claude-code.cachix.org"
-      "https://comfyui.cachix.org"
       "https://cache.flox.dev"
       "https://pre-commit-hooks.cachix.org"
       "https://hermes-agent.cachix.org"
@@ -16,7 +15,6 @@
       "doom-emacs-unstraightened.cachix.org-1:O5oOlRPnmQEvVaFyuMTmthCEooHbrg54WgSLR07tmg4="
       "hyprland.cachix.org-1:a7pgxzMz7+chwVL3/pzj6jIBMioiJM7ypFP8PwtkuGc="
       "claude-code.cachix.org-1:YeXf2aNu7UTX8Vwrze0za1WEDS+4DuI2kVeWEE4fsRk="
-      "comfyui.cachix.org-1:33mf9VzoIjzVbp0zwj+fT51HG0y31ZTK3nzYZAX0rec="
       "flox-cache-public-1:7F4OyH7ZCnFhcze3fJdfyXYLQw/aV7GEed86nQ7IsOs="
       "pre-commit-hooks.cachix.org-1:Fh9gmh3LNW5ql37bCKCQ3UPE7AXrBVOeHLiuTJfV7Jo="
       "hermes-agent.cachix.org-1:jN3pjR50Mxi4SESKC/FIMNM6/LCosvPk2VUwzVvebzU="
@@ -139,10 +137,6 @@
     };
     buildbot-nix = {
       url = "github:nix-community/buildbot-nix";
-    };
-    comfyui-nix = {
-      url = "github:utensils/comfyui-nix";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
     quadlet-nix.url = "github:SEIAROTg/quadlet-nix";
     mkdocs-flake = {

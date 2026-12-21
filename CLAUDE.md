@@ -249,5 +249,4 @@ Load-bearing repo gotchas — each is a hard-won lesson that silently breaks thi
 ### deploy-rs
 
 - **Use one recovery target**: `deploy .#a .#b` fails. Bare `deploy .` targets every host and conflicts with Comin ownership; do not use it for routine releases. `--skip-checks` bypasses unrelated flake check failures.
-- **Boromir**: ComfyUI podman container crashes on activation, causing deploy-rs to fail. Force through with `--auto-rollback false --magic-rollback false`.
 - **Cold-boot chicken-and-egg**: if tailscaled-autoconnect times out during activation, magic rollback fires. Workaround: build closure locally, `nix copy --to ssh://root@host`, then `nix-env -p /nix/var/nix/profiles/system --set <path> && <path>/bin/switch-to-configuration switch`.

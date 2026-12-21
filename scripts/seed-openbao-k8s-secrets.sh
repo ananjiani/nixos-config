@@ -52,10 +52,8 @@ declare -A SECRETS=(
   ["k8s/monitoring"]="k8s/apps/monitoring/home-assistant-secret.yaml"
   ["k8s/forgejo"]="k8s/apps/forgejo/secret.yaml"
   ["k8s/forgejo-runner"]="k8s/apps/forgejo/runner-secret.yaml"
-  ["k8s/open-webui"]="k8s/apps/open-webui/secret.yaml"
   ["k8s/homepage"]="k8s/apps/homepage/secret.yaml"
   ["k8s/authentik"]="k8s/apps/authentik/secret.yaml"
-  ["k8s/bifrost"]="k8s/apps/bifrost/secret.yaml"
   ["k8s/cert-manager"]="k8s/infrastructure/controllers/cert-manager-config/cloudflare-secret.yaml"
   ["k8s/k8sgpt"]="k8s/infrastructure/controllers/k8sgpt-config/secret.yaml"
 )

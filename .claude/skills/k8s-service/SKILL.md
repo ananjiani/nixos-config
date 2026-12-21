@@ -26,8 +26,6 @@ Use existing deployments in `k8s/apps/` as templates:
 
 | Example | Good for |
 |---------|----------|
-| `chromadb/` | Simple Helm chart with persistence |
-| `open-webui/` | Helm chart connecting to external services |
 | `homepage/` | Service with Homepage widget configuration |
 | `immich/` | Complex app with multiple components |
 | `forgejo/` | App with SOPS-encrypted secrets |
