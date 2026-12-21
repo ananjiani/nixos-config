@@ -116,11 +116,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-hRUab2PMFLheg87CEKhCXAVkr2F0+onhXTtow6LS+2M=",
+            "sha256": "sha256-wcs3h11CYOjVbq0ZDxNMLn2MWh+8H81tXo6P/DMV9g4=",
             "type": "url",
-            "url": "https://dl.octowow.st/launcher-updates/OctoLauncher_Installer-1.5.0.exe"
+            "url": "https://dl.octowow.st/launcher-updates/OctoLauncher_Installer-1.6.0.exe"
         },
-        "version": "1.5.0"
+        "version": "1.6.0"
     },
     "opendeck": {
         "cargoLock": null,
@@ -212,11 +212,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-NafGTfxKJHHn0FhuTP1Za73CUxE1J6MEKyzUz3X9e/Q=",
+            "sha256": "sha256-ZAiCWRR+brl+YC6IloaqD0DCZFtHzWrIL3rIZhiHG9Q=",
             "type": "url",
-            "url": "https://edge.forgecdn.net/files/10292/349/AtlasLoot-Classic-Forever-1.6.9-141226-16001.zip"
+            "url": "https://edge.forgecdn.net/files/10484/366/AtlasLoot-Classic-Forever-1.7.6-211226-16001.zip"
         },
-        "version": "10292/349/AtlasLoot-Classic-Forever-1.6.9-141226-16001.zip"
+        "version": "10484/366/AtlasLoot-Classic-Forever-1.7.6-211226-16001.zip"
     },
     "wow-auto-potion": {
         "cargoLock": null,
@@ -227,11 +227,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-xNwlpgKk8Iw2vDa21TJ0RU9YS1sAfCKaalLjoHouza8=",
+            "sha256": "sha256-65qAK8+eacyLy4f7lHWMPTE0iL3UuP6oFHgqhEuVc1M=",
             "type": "url",
-            "url": "https://edge.forgecdn.net/files/10163/98/AutoPotion-4.2.2.zip"
+            "url": "https://edge.forgecdn.net/files/10378/470/AutoPotion-4.2.4.zip"
         },
-        "version": "10163/98/AutoPotion-4.2.2.zip"
+        "version": "10378/470/AutoPotion-4.2.4.zip"
     },
     "wow-bartender4": {
         "cargoLock": null,
@@ -257,11 +257,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-k2aYhiCXuCUVlT5kn/eRDVJQHtaJzE7KqXq59Tw4yMs=",
+            "sha256": "sha256-4tYH/E56UrPzBbY61km0qzsk1DW6ZiFg4kmvAdpblmw=",
             "type": "url",
-            "url": "https://edge.forgecdn.net/files/9698/310/BetterPersonalResourceDisplay-v2.8.0.zip"
+            "url": "https://edge.forgecdn.net/files/10213/769/BetterPersonalResourceDisplay-v2.9.0.zip"
         },
-        "version": "9698/310/BetterPersonalResourceDisplay-v2.8.0.zip"
+        "version": "10213/769/BetterPersonalResourceDisplay-v2.9.0.zip"
     },
     "wow-blizzmove": {
         "cargoLock": null,
@@ -287,11 +287,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-D4cPD/ReVQfj38ZyE1bx5oGbJ6sq2m3jAsCbrD9RaIo=",
+            "sha256": "sha256-4MdKnp8YzaOSEpVsIkyZS7qKI5psPMmzeRJ2obPMG3w=",
             "type": "url",
-            "url": "https://edge.forgecdn.net/files/10213/748/CooldownManagerCentered-v6.1.0.zip"
+            "url": "https://edge.forgecdn.net/files/10457/700/CooldownManagerCentered-v7.0.0-alpha.8.zip"
         },
-        "version": "10213/748/CooldownManagerCentered-v6.1.0.zip"
+        "version": "10457/700/CooldownManagerCentered-v7.0.0-alpha.8.zip"
     },
     "wow-details": {
         "cargoLock": null,
@@ -332,11 +332,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-PeB3ASlA0GmLK9KSUTHLBf63dSRt1JLXJsCnyAiKOzI=",
+            "sha256": "sha256-zOB+wJcAzk+3j4Pv7NmxL5EkfQvzznKNTsvNYKLm8HA=",
             "type": "url",
-            "url": "https://edge.forgecdn.net/files/9960/323/EditModeExpanded-12.1-029.zip"
+            "url": "https://edge.forgecdn.net/files/10403/881/EditModeExpanded-12.1-030.zip"
         },
-        "version": "9960/323/EditModeExpanded-12.1-029.zip"
+        "version": "10403/881/EditModeExpanded-12.1-030.zip"
     },
     "wow-forever-companion-discovery-journal": {
         "cargoLock": null,
@@ -362,11 +362,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-s+ySJWRpim2hQRNC37C8tg8oDmL0NhE0o0r8oECrdQ0=",
+            "sha256": "sha256-byV99ga7KWUcwlEC8vVxV560EHusCFrAkJ7vX3mIsEU=",
             "type": "url",
-            "url": "https://edge.forgecdn.net/files/10198/739/ForeverQuestLog-0.23.1.zip"
+            "url": "https://edge.forgecdn.net/files/10352/923/ForeverQuestLog-0.23.2.zip"
         },
-        "version": "10198/739/ForeverQuestLog-0.23.1.zip"
+        "version": "10352/923/ForeverQuestLog-0.23.2.zip"
     },
     "wow-itemtree": {
         "cargoLock": null,
@@ -377,11 +377,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-O39zVuhuhjkB13ncrjQcXB1RKeQqVot2+u16VGWJE1M=",
+            "sha256": "sha256-d9XyizRwZ+/SipM3LlRZcEDIq22ZaoI6nh3r+IDQ/A4=",
             "type": "url",
-            "url": "https://edge.forgecdn.net/files/10195/633/ItemTree-v1.4.4-forever.zip"
+            "url": "https://edge.forgecdn.net/files/10373/442/ItemTree-v1.4.6-forever.zip"
         },
-        "version": "10195/633/ItemTree-v1.4.4-forever.zip"
+        "version": "10373/442/ItemTree-v1.4.6-forever.zip"
     },
     "wow-leatrix-maps": {
         "cargoLock": null,
@@ -392,11 +392,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-UrHXnP897EllzINfoliUeDuGFLsnilaBAmzIsg2lvlY=",
+            "sha256": "sha256-3f7xgAvsWG8ZOtHLfUoGtfPMiyGKimbI5qIzGuteDwk=",
             "type": "url",
-            "url": "https://edge.forgecdn.net/files/10264/264/Leatrix_Maps-1.60.42-forever.zip"
+            "url": "https://edge.forgecdn.net/files/10486/448/Leatrix_Maps-1.60.45-forever.zip"
         },
-        "version": "10264/264/Leatrix_Maps-1.60.42-forever.zip"
+        "version": "10486/448/Leatrix_Maps-1.60.45-forever.zip"
     },
     "wow-leatrix-plus": {
         "cargoLock": null,
@@ -407,11 +407,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-j3jRIURl8KWrqdLBDCiPKht1DzRY9K2PSTPakApP34k=",
+            "sha256": "sha256-2ve6+kyheULGdhk9WpoOk0iV+HnI6ZFv6OmhwHj+7Hs=",
             "type": "url",
-            "url": "https://edge.forgecdn.net/files/10208/531/Leatrix_Plus-1.60.42-forever.zip"
+            "url": "https://edge.forgecdn.net/files/10486/772/Leatrix_Plus-1.60.47-forever.zip"
         },
-        "version": "10208/531/Leatrix_Plus-1.60.42-forever.zip"
+        "version": "10486/772/Leatrix_Plus-1.60.47-forever.zip"
     },
     "wow-macroforge": {
         "cargoLock": null,
@@ -437,11 +437,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-04tckzOndDlPP64KTlLZN2ezmvRm78in1KBXBgO9P+M=",
+            "sha256": "sha256-yS5hSCgvXnh5TYoMOW8Z0MJzKIXogbaPli1QxPWm/hc=",
             "type": "url",
-            "url": "https://edge.forgecdn.net/files/10291/905/OpenMap-v0.8.19-forever.zip"
+            "url": "https://edge.forgecdn.net/files/10415/838/OpenMap-v0.8.19.2-forever.zip"
         },
-        "version": "10291/905/OpenMap-v0.8.19-forever.zip"
+        "version": "10415/838/OpenMap-v0.8.19.2-forever.zip"
     },
     "wow-pawn": {
         "cargoLock": null,
@@ -467,11 +467,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-gHrkNL5y91kHPyhQhbU/S2Y8whab+lAIghIWuu7osgg=",
+            "sha256": "sha256-IMtZ/pX9LHP3Ffx5ly6cvWF9o5brLZI9DCw80VTVLaA=",
             "type": "url",
-            "url": "https://edge.forgecdn.net/files/10254/176/Platynator-556.zip"
+            "url": "https://edge.forgecdn.net/files/10469/607/Platynator-557-1-gd8e3f5c.zip"
         },
-        "version": "10254/176/Platynator-556.zip"
+        "version": "10469/607/Platynator-557-1-gd8e3f5c.zip"
     },
     "wow-procdoc": {
         "cargoLock": null,
@@ -482,11 +482,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-jNR8eBRQI/+hCsxVEcV32+xtxw9ENb67swqOiiolUcA=",
+            "sha256": "sha256-QBVJeFkqy2hNDjC4fnFTIecyca86EFiTEZQ5EUfPl44=",
             "type": "url",
-            "url": "https://edge.forgecdn.net/files/10268/323/ProcDoc-v4.22.1.zip"
+            "url": "https://edge.forgecdn.net/files/10414/577/ProcDoc-v4.22.2.zip"
         },
-        "version": "10268/323/ProcDoc-v4.22.1.zip"
+        "version": "10414/577/ProcDoc-v4.22.2.zip"
     },
     "wow-questie": {
         "cargoLock": null,
@@ -497,11 +497,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-DAUljRgSVJV1dqNWUMfJe6RRTRgI3pvoXr9cAvNhrbA=",
+            "sha256": "sha256-LBrMm2p5UcDgEwmqLGw4S2eOQawQQxaUoMWkTmnOydc=",
             "type": "url",
-            "url": "https://github.com/Questie/Questie/releases/download/bundle%2Fv12.20.0+v1.1.14/Questie-v12.20.0+v1.1.14.zip"
+            "url": "https://github.com/Questie/Questie/releases/download/bundle%2Fv12.21.0+v1.1.15/Questie-v12.21.0+v1.1.15.zip"
         },
-        "version": "v12.20.0+v1.1.14"
+        "version": "v12.21.0+v1.1.15"
     },
     "wow-spoken-audio-gossip": {
         "cargoLock": null,
@@ -647,10 +647,10 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-KurwiYEciQ/8u90/W21obW/KCnvHZOlTIKfcYQkGf7M=",
+            "sha256": "sha256-mOzpiVkPL4RPTDqexuYoS8OCsiYi4PjXUFAL5OdmKq4=",
             "type": "url",
-            "url": "https://edge.forgecdn.net/files/10210/73/WIM-3.19.10-15-gd6edb58.zip"
+            "url": "https://edge.forgecdn.net/files/10362/351/WIM-3.20.3-1-g4fdc200.zip"
         },
-        "version": "10210/73/WIM-3.19.10-15-gd6edb58.zip"
+        "version": "10362/351/WIM-3.20.3-1-g4fdc200.zip"
     }
 }
