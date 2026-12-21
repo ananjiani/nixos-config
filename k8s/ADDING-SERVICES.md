@@ -96,35 +96,6 @@ resources:
 
 ### Real Examples
 
-**ChromaDB** (simple chart):
-```yaml
-values:
-  chromadb:
-    isPersistent: true
-    anonymizedTelemetry: false
-    serverHttpPort: 8000
-    data:
-      volumeSize: 10Gi
-      storageClass: longhorn
-      accessModes:
-        - ReadWriteOnce  # Must be array format
-```
-
-**Open WebUI** (with external services):
-```yaml
-values:
-  ollama:
-    enabled: false  # Using external Ollama
-  openai:
-    enabled: true
-    baseUrl: "http://ollama.ollama.svc:11434/v1"
-  pipelines:
-    enabled: false
-  persistence:
-    enabled: true
-    storageClass: longhorn
-```
-
 **AdGuard Home** (with MetalLB LoadBalancer):
 ```yaml
 values:

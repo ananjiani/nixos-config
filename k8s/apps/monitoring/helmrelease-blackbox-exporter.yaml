@@ -119,12 +119,8 @@ spec:
           url: https://192.168.1.23:8006
           module: http_2xx_insecure
         # ── Internal service probes (cluster DNS, no external dependency) ──
-        - name: bifrost
-          url: http://bifrost.bifrost.svc:8080
         - name: ntfy
           url: http://ntfy.ntfy.svc:80
-        - name: open-webui
-          url: http://open-webui.open-webui.svc:8080
         - name: immich
           url: http://immich-external.immich.svc:2283
         - name: authentik
@@ -146,9 +142,6 @@ spec:
         - name: zot
           url: http://zot.zot.svc:5000/v2/
         # ── External probes (full path: DNS → Cloudflare → Traefik → Service) ──
-        - name: external-bifrost
-          url: https://bifrost.dimensiondoor.xyz/v1/models
-          module: http_2xx_body
         - name: external-forgejo
           url: https://git.dimensiondoor.xyz
         - name: external-immich
@@ -161,8 +154,6 @@ spec:
           url: https://ha.dimensiondoor.xyz
         - name: external-homepage
           url: https://home.dimensiondoor.xyz
-        - name: external-open-webui
-          url: https://ai.dimensiondoor.xyz
         - name: external-headscale
           url: https://ts.dimensiondoor.xyz/health
         - name: external-grafana

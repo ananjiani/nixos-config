@@ -58,11 +58,6 @@ spec:
             secretKeyRef:
               name: authentik-secrets
               key: immich-client-secret
-        - name: OPENWEBUI_CLIENT_SECRET
-          valueFrom:
-            secretKeyRef:
-              name: authentik-secrets
-              key: openwebui-client-secret
         - name: FORGEJO_CLIENT_SECRET
           valueFrom:
             secretKeyRef:
@@ -88,11 +83,6 @@ spec:
             secretKeyRef:
               name: authentik-secrets
               key: immich-client-secret
-        - name: OPENWEBUI_CLIENT_SECRET
-          valueFrom:
-            secretKeyRef:
-              name: authentik-secrets
-              key: openwebui-client-secret
         - name: FORGEJO_CLIENT_SECRET
           valueFrom:
             secretKeyRef:

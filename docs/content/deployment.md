@@ -328,15 +328,6 @@ git worktree add --detach "$recovery" <known-good-sha>
 git worktree remove "$recovery"
 ```
 
-Boromir only, while the ComfyUI activation bug remains, use these flags inside
-the temporary worktree:
-
-```bash
-nix develop --command deploy .#boromir --auto-rollback false --magic-rollback false
-```
-
-Do **not** disable rollback on other hosts as a habit.
-
 3. Fix `main` (revert / forward fix, green NixCI suite, merge).
 4. Only then:
 

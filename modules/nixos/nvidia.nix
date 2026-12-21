@@ -32,7 +32,7 @@
 
       # Disable nvidia-persistenced - causes deployment failures due to
       # kernel module / userspace version mismatch during live switch.
-      # GPU initializes on first use (e.g., when Ollama starts) anyway.
+      # GPU initializes on first use (e.g., when Whisper starts) anyway.
       nvidiaPersistenced = false;
 
       # Optional: Enable power management (useful for servers)

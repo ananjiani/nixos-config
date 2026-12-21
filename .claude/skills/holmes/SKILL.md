@@ -57,7 +57,7 @@ Complex investigations chain multiple tool calls (kubectl, Loki queries, Prometh
 
 ## Examples
 
-- `/holmes why is the bifrost pod crashlooping?`
+- `/holmes why is the searxng pod crashlooping?`
 - `/holmes are any pods in a restart loop?`
 - `/holmes investigate high memory usage on the monitoring namespace`
 - `/holmes what Buildbot builds have failed in the last 24 hours?`

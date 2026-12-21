@@ -5,7 +5,6 @@ resources:
   - actual-budget
   - attic
   - authentik
-  - chromadb
   - cliproxy
   - forgejo
   - free-games-claimer
@@ -16,10 +15,8 @@ resources:
   - buildbot
   - ntfy
   - ntfy-alertmanager
-  - open-webui
   - voicemail-receiver
   - stremio
-  - bifrost
   - monitoring
   - renovate
   - rivendell-probation

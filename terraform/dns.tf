@@ -84,17 +84,6 @@ resource "cloudflare_dns_record" "immich" {
   comment = "Immich photo management (internal) - managed by Terraform"
 }
 
-# Open WebUI AI chat
-resource "cloudflare_dns_record" "ai" {
-  zone_id = local.zone_id
-  name    = "ai"
-  content = "192.168.1.52" # Traefik LoadBalancer (internal)
-  type    = "A"
-  proxied = false # Internal IP, cannot be proxied
-  ttl     = 300
-  comment = "Open WebUI AI chat (internal) - managed by Terraform"
-}
-
 # SillyTavern LLM chat frontend
 resource "cloudflare_dns_record" "sillytavern" {
   zone_id = local.zone_id
@@ -126,17 +115,6 @@ resource "cloudflare_dns_record" "home" {
   proxied = false # Internal IP, cannot be proxied
   ttl     = 300
   comment = "Homepage dashboard (internal) - managed by Terraform"
-}
-
-# Bifrost LLM Gateway
-resource "cloudflare_dns_record" "bifrost" {
-  zone_id = local.zone_id
-  name    = "bifrost"
-  content = "192.168.1.52" # Traefik LoadBalancer (internal)
-  type    = "A"
-  proxied = false # Internal IP, cannot be proxied
-  ttl     = 300
-  comment = "Bifrost LLM Gateway (internal) - managed by Terraform"
 }
 
 # Stremio streaming server (for web.stremio.com)
