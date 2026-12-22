@@ -160,18 +160,18 @@
   };
   wow-cooldown-manager-centered = {
     pname = "wow-cooldown-manager-centered";
-    version = "10457/700/CooldownManagerCentered-v7.0.0-alpha.8.zip";
+    version = "10213/748/CooldownManagerCentered-v6.1.0.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/10457/700/CooldownManagerCentered-v7.0.0-alpha.8.zip";
-      sha256 = "sha256-4MdKnp8YzaOSEpVsIkyZS7qKI5psPMmzeRJ2obPMG3w=";
+      url = "https://edge.forgecdn.net/files/10213/748/CooldownManagerCentered-v6.1.0.zip";
+      sha256 = "sha256-D4cPD/ReVQfj38ZyE1bx5oGbJ6sq2m3jAsCbrD9RaIo=";
     };
   };
   wow-details = {
     pname = "wow-details";
-    version = "10189/567/Details-Details.20261210.15472.172-1-gfd6b62d.zip";
+    version = "10187/926/Details-Details.20261210.15472.172.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/10189/567/Details-Details.20261210.15472.172-1-gfd6b62d.zip";
-      sha256 = "sha256-iek8OD9KsimATo+L6kH7Oyloxf1qDesjUlo3hZtNXJ4=";
+      url = "https://edge.forgecdn.net/files/10187/926/Details-Details.20261210.15472.172.zip";
+      sha256 = "sha256-IZYZc2mwFIhKRu7J9nK/pZhm3zZmYgBxR+2abA6yz/M=";
     };
   };
   wow-dialogueui = {
@@ -256,10 +256,10 @@
   };
   wow-platynator = {
     pname = "wow-platynator";
-    version = "10469/607/Platynator-557-1-gd8e3f5c.zip";
+    version = "10457/90/Platynator-557.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/10469/607/Platynator-557-1-gd8e3f5c.zip";
-      sha256 = "sha256-IMtZ/pX9LHP3Ffx5ly6cvWF9o5brLZI9DCw80VTVLaA=";
+      url = "https://edge.forgecdn.net/files/10457/90/Platynator-557.zip";
+      sha256 = "sha256-pzW9Dpean9Xj5irFFCuzkaHmeNLqC0Sb9JhyRTarf6A=";
     };
   };
   wow-procdoc = {
@@ -352,10 +352,10 @@
   };
   wow-wim-3 = {
     pname = "wow-wim-3";
-    version = "10362/351/WIM-3.20.3-1-g4fdc200.zip";
+    version = "10336/836/WIM-3.20.3.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/10362/351/WIM-3.20.3-1-g4fdc200.zip";
-      sha256 = "sha256-mOzpiVkPL4RPTDqexuYoS8OCsiYi4PjXUFAL5OdmKq4=";
+      url = "https://edge.forgecdn.net/files/10336/836/WIM-3.20.3.zip";
+      sha256 = "sha256-RYm7fEURb5Kw475aSKuEFQ++Qi6IuVUDAw1klHqMoig=";
     };
   };
 }
