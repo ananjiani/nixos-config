@@ -301,11 +301,11 @@
     "doom-config": {
       "flake": false,
       "locked": {
-        "lastModified": 1793020668,
-        "narHash": "sha256-F17SsqseCGVMFwqj9CozbhDEJalGe7GLNu0KFkuC6w8=",
+        "lastModified": 1797973797,
+        "narHash": "sha256-x/n4VU379q3OGeNgkbXy8nQQHSXGFn0Skq1TYVO8U6A=",
         "owner": "ananjiani",
         "repo": "doom-emacs",
-        "rev": "97a67c5f9b07f32347b00fbfda896348018b5bcf",
+        "rev": "e9a4c1590b59caa8c632be5e4d117f1abe746057",
         "type": "github"
       },
       "original": {
