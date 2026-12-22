@@ -697,7 +697,7 @@ let
   piSettings = {
     defaultTools = [ "+codemode" ];
     defaultProvider = "claude-bridge";
-    defaultModel = "claude-opus-5-5";
+    defaultModel = "claude-opus-5-6";
     enabledModels =
       let
         all = [
@@ -709,7 +709,8 @@ let
           "opencode-go/deepseek-v4-flash"
           "openai-codex/gpt-6.1-sol"
           "openai-codex/gpt-6.3-astra"
-          "claude-bridge/claude-opus-5-5"
+          "claude-bridge/claude-opus-5-6"
+          "claude-bridge/claude-sonnet-5-6"
         ];
         blockedPrefixes = [
           "kimi-coding/"
@@ -733,7 +734,7 @@ let
       "git:github.com/mattpocock/skills"
       "git:github.com/aliceisjustplaying/pi-you-should-know"
       "git:github.com/aliceisjustplaying/pi-remember-last-model"
-      "npm:pi-claude-bridge@0.9.2"
+      "npm:pi-claude-bridge@0.13.4"
       "npm:@tintinweb/pi-subagents"
       {
         source = "git:github.com/anthropics/skills";
