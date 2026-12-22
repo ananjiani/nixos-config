@@ -607,6 +607,14 @@ in
       "d ${metricsDir} 0755 ammar users -"
     ];
 
+    # watch-store grows by GBs when a desktop deploy lands thousands of paths here
+    # and never shrinks, which helped OOM-kill the deploy's own eval on this 8 GB
+    # host. No swap so it is killed instead of paged out; Restart=always brings it back.
+    services.attic-watch-store.serviceConfig = {
+      MemoryMax = "512M";
+      MemorySwapMax = "0";
+    };
+
     services.ammars-pc-deploy = {
       description = "Activity-aware deploy-rs for ammars-pc";
       after = [
