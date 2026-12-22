@@ -120,10 +120,10 @@
   };
   wow-atlasloot-forever = {
     pname = "wow-atlasloot-forever";
-    version = "10484/366/AtlasLoot-Classic-Forever-1.7.6-211226-16001.zip";
+    version = "10513/181/AtlasLoot-Classic-Forever-1.7.7-221226-16001.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/10484/366/AtlasLoot-Classic-Forever-1.7.6-211226-16001.zip";
-      sha256 = "sha256-ZAiCWRR+brl+YC6IloaqD0DCZFtHzWrIL3rIZhiHG9Q=";
+      url = "https://edge.forgecdn.net/files/10513/181/AtlasLoot-Classic-Forever-1.7.7-221226-16001.zip";
+      sha256 = "sha256-yjUxZiTmKm+fyJy+k2OqTiOu40NeU6P2JSghtB4VRAs=";
     };
   };
   wow-auto-potion = {
@@ -176,10 +176,10 @@
   };
   wow-dialogueui = {
     pname = "wow-dialogueui";
-    version = "9666/149/DialogueUI-1.0.7-d.zip";
+    version = "10500/427/DialogueUI-1.0.7-e.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/9666/149/DialogueUI-1.0.7-d.zip";
-      sha256 = "sha256-5juRaAmTiHlA2sDayNBPy3ZtoKFoPtNarUsnZFEWYNc=";
+      url = "https://edge.forgecdn.net/files/10500/427/DialogueUI-1.0.7-e.zip";
+      sha256 = "sha256-XMlKgyXGYqrvVhA8P43IfAi/p244K8rly18UIHSnJ1s=";
     };
   };
   wow-edit-mode-expanded = {
@@ -208,18 +208,18 @@
   };
   wow-itemtree = {
     pname = "wow-itemtree";
-    version = "10373/442/ItemTree-v1.4.6-forever.zip";
+    version = "10501/665/ItemTree-v1.4.7-forever.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/10373/442/ItemTree-v1.4.6-forever.zip";
-      sha256 = "sha256-d9XyizRwZ+/SipM3LlRZcEDIq22ZaoI6nh3r+IDQ/A4=";
+      url = "https://edge.forgecdn.net/files/10501/665/ItemTree-v1.4.7-forever.zip";
+      sha256 = "sha256-pFy692e7rZFWH02xRjAizkhFWaqq8i2RGNmJB/I8kK4=";
     };
   };
   wow-leatrix-maps = {
     pname = "wow-leatrix-maps";
-    version = "10486/448/Leatrix_Maps-1.60.45-forever.zip";
+    version = "10508/85/Leatrix_Maps-1.60.47-forever.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/10486/448/Leatrix_Maps-1.60.45-forever.zip";
-      sha256 = "sha256-3f7xgAvsWG8ZOtHLfUoGtfPMiyGKimbI5qIzGuteDwk=";
+      url = "https://edge.forgecdn.net/files/10508/85/Leatrix_Maps-1.60.47-forever.zip";
+      sha256 = "sha256-PGybRmVB4YG3yM/JZulyQfKNFkSvZ7IqKXL6C/TLdQE=";
     };
   };
   wow-leatrix-plus = {
