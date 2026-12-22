@@ -48,14 +48,6 @@ in
       mode = "0400";
     };
 
-    # watch-store holds the Nix DB big-lock shared forever, so a new Nix's one-time
-    # DB migration (needs it exclusive) hangs bootloader install. Pause it first;
-    # switch/test restart it via multi-user.target, boot leaves it off until reboot.
-    # Theoden's watch-store uses a separate store, so it never holds this lock.
-    system.preSwitchChecks.attic-watch-store-release-lock = lib.mkIf (hostname != "theoden") ''
-      case "$2" in switch | boot | test) ${config.systemd.package}/bin/systemctl stop attic-watch-store.service || true ;; esac
-    '';
-
     systemd.services.attic-watch-store = {
       description = "Attic Watch Store - Push builds to binary cache";
       after = [
@@ -68,6 +60,11 @@ in
       requires = lib.optionals (hostname == "theoden") [ "attic-cache-config.service" ];
       wantedBy = [ "multi-user.target" ];
       path = [ pkgs-stable.attic-client ];
+      # Opening the local store directly holds the Nix DB big-lock for as long as
+      # watch-store runs, which blocks a new Nix's one-time DB migration and so
+      # every later Nix command. Go through nix-daemon instead.
+      # Theoden overrides this with its separate Buildbot store.
+      environment.NIX_REMOTE = lib.mkDefault "daemon";
       restartTriggers = [
         (pkgs-stable.writeText "attic-upstream-cache-key-names.json" (
           builtins.toJSON cfg.upstreamCacheKeyNames

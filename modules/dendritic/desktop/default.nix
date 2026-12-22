@@ -438,6 +438,13 @@ in
           lib.mkMerge [
             # ── Shared HM config ─────────────────────────────────────
             {
+              # Remote activation (deploy-rs) has no session bus, so dconfSettings spawns
+              # a private one; GIO then starts gvfsd-fuse, which outlives it and keeps
+              # the SSH session (and the deploy) open forever.
+              home.activation.dconfLocalVfs = lib.hm.dag.entryBefore [ "dconfSettings" ] ''
+                [[ -v DBUS_SESSION_BUS_ADDRESS ]] || export GIO_USE_VFS=local
+              '';
+
               stylix = {
                 enable = true;
                 base16Scheme = "${pkgs.base16-schemes}/share/themes/gruvbox-material-dark-soft.yaml";
