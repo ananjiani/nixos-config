@@ -1,3 +1,0 @@
-[submodule "modules/home/editors/doom-emacs"]
-	path = modules/home/editors/doom-emacs
-	url = https://github.com/ananjiani/doom-emacs.git
