@@ -99,7 +99,7 @@
     src = fetchurl {
       url = "https://patch.swgr.media/patch/launcher/SWG%20Restoration%20Install.exe";
       name = "swgr-install.exe";
-      sha256 = "sha256-Z+8BPMpTDNLxKZNrFqpXjpDYsV5cx2MmtbGUpsDQVas=";
+      sha256 = "sha256-jYSyD8CxPAxtrm6jpHvB3UgorW4oAJMC8rTuxBgd6ik=";
     };
   };
   tlopo = {
