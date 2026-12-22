@@ -23,10 +23,11 @@ unpacker = load("unpacker", sys.argv.pop(1))
 class AddonTests(unittest.TestCase):
     def test_latest_forever(self):
         files = [
-            dict(id=1001, name="old.zip", versions=["1.60.1"], uploaded_at="2026-01-01"),
-            dict(id=2002, name="new build+.zip", versions=["1.60.2"], uploaded_at="2026-02-01"),
-            dict(id=3003, name="retail.zip", versions=["12.1.5"], uploaded_at="2026-03-01"),
-            dict(id=4004, name="era.zip", versions=["1.15.9"], uploaded_at="2026-04-01"),
+            dict(id=1001, name="old.zip", type="release", versions=["1.60.1"], uploaded_at="2026-01-01"),
+            dict(id=2002, name="new build+.zip", type="release", versions=["1.60.2"], uploaded_at="2026-02-01"),
+            dict(id=5005, name="alpha.zip", type="alpha", versions=["1.60.2"], uploaded_at="2026-02-15"),
+            dict(id=3003, name="retail.zip", type="release", versions=["12.1.5"], uploaded_at="2026-03-01"),
+            dict(id=4004, name="era.zip", type="release", versions=["1.15.9"], uploaded_at="2026-04-01"),
         ]
         self.assertEqual(latest.latest_path(files), "2/2/new%20build%2B.zip")
         with self.assertRaises(ValueError):
