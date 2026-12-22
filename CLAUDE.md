@@ -128,7 +128,7 @@ ssh root@boromir.lan comin resume
 
 ### Important Configuration Details
 - **Hyprland**: Primary Wayland compositor with extensive customization in `modules/home/desktop/hyprland/`
-- **Doom Emacs**: Main editor configuration in `modules/home/editors/doom-emacs/` with custom Doom config
+- **Doom Emacs**: Doom config is its own repo (`github:ananjiani/doom-emacs`, local copy at `~/Projects/doom-emacs`), pulled in as the `doom-config` flake input. After pushing changes there, run `nix flake update doom-config` then `nh home switch`.
 - **Theming**: Uses Stylix for consistent color theming across applications (migrated from nix-colors 2026-04-11; `nix-colors` input removed). Base16 scheme: `gruvbox-material-dark-soft`. Config in `modules/dendritic/desktop/default.nix`.
 - **State Version**: `23.05` (workstations), `25.11` (servers) — must stay separate, do not unify.
 - **Laptop Profile**: Common laptop configurations in `modules/home/profiles/laptop.nix`
