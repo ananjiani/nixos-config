@@ -212,11 +212,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-sNFrBcpqeoshvbtqYioUOKMtlIDm4NIkU9HFcTO96sI=",
+            "sha256": "sha256-bq0DBWuen1nlgC42POlVnWkJ56Xj/5asblHmk82Q0Ew=",
             "type": "url",
-            "url": "https://edge.forgecdn.net/files/10537/545/AtlasLoot-Classic-Forever-1.7.8-231226-16001.zip"
+            "url": "https://edge.forgecdn.net/files/10564/456/AtlasLoot-Classic-Forever-1.7.9-241226-16001.zip"
         },
-        "version": "10537/545/AtlasLoot-Classic-Forever-1.7.8-231226-16001.zip"
+        "version": "10564/456/AtlasLoot-Classic-Forever-1.7.9-241226-16001.zip"
     },
     "wow-auto-potion": {
         "cargoLock": null,
@@ -287,11 +287,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-D4cPD/ReVQfj38ZyE1bx5oGbJ6sq2m3jAsCbrD9RaIo=",
+            "sha256": "sha256-agdRz1y9Eon+5Jm4OHd81h4Tmihm49HqV4jWLgNK5oc=",
             "type": "url",
-            "url": "https://edge.forgecdn.net/files/10213/748/CooldownManagerCentered-v6.1.0.zip"
+            "url": "https://edge.forgecdn.net/files/10563/519/CooldownManagerCentered-v6.1.1.zip"
         },
-        "version": "10213/748/CooldownManagerCentered-v6.1.0.zip"
+        "version": "10563/519/CooldownManagerCentered-v6.1.1.zip"
     },
     "wow-details": {
         "cargoLock": null,

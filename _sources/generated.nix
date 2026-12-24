@@ -120,10 +120,10 @@
   };
   wow-atlasloot-forever = {
     pname = "wow-atlasloot-forever";
-    version = "10537/545/AtlasLoot-Classic-Forever-1.7.8-231226-16001.zip";
+    version = "10564/456/AtlasLoot-Classic-Forever-1.7.9-241226-16001.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/10537/545/AtlasLoot-Classic-Forever-1.7.8-231226-16001.zip";
-      sha256 = "sha256-sNFrBcpqeoshvbtqYioUOKMtlIDm4NIkU9HFcTO96sI=";
+      url = "https://edge.forgecdn.net/files/10564/456/AtlasLoot-Classic-Forever-1.7.9-241226-16001.zip";
+      sha256 = "sha256-bq0DBWuen1nlgC42POlVnWkJ56Xj/5asblHmk82Q0Ew=";
     };
   };
   wow-auto-potion = {
@@ -160,10 +160,10 @@
   };
   wow-cooldown-manager-centered = {
     pname = "wow-cooldown-manager-centered";
-    version = "10213/748/CooldownManagerCentered-v6.1.0.zip";
+    version = "10563/519/CooldownManagerCentered-v6.1.1.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/10213/748/CooldownManagerCentered-v6.1.0.zip";
-      sha256 = "sha256-D4cPD/ReVQfj38ZyE1bx5oGbJ6sq2m3jAsCbrD9RaIo=";
+      url = "https://edge.forgecdn.net/files/10563/519/CooldownManagerCentered-v6.1.1.zip";
+      sha256 = "sha256-agdRz1y9Eon+5Jm4OHd81h4Tmihm49HqV4jWLgNK5oc=";
     };
   };
   wow-details = {
