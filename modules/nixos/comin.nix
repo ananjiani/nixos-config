@@ -38,13 +38,40 @@ let
       log "comin_need_to_reboot missing; skipping reboot"
       exit 0
     fi
+    state=/var/lib/comin-auto-reboot/pending-since
+    prom_dir=/var/lib/comin-gate/textfile
+    now=$(date +%s)
+    write_metrics() {
+      [ -d "$prom_dir" ] || return 0
+      printf '%s\n' \
+        "# HELP comin_auto_reboot_pending_since_seconds When Comin first reported need_to_reboot (0 = not pending)." \
+        "# TYPE comin_auto_reboot_pending_since_seconds gauge" \
+        "comin_auto_reboot_pending_since_seconds $1" \
+        "# HELP comin_auto_reboot_deadline_seconds After this, auto-reboot ignores open sessions (0 = none)." \
+        "# TYPE comin_auto_reboot_deadline_seconds gauge" \
+        "comin_auto_reboot_deadline_seconds $2" > "$prom_dir/comin_auto_reboot.prom.tmp"
+      mv "$prom_dir/comin_auto_reboot.prom.tmp" "$prom_dir/comin_auto_reboot.prom"
+    }
+
     case "$need" in
       1|1.0) log "comin_need_to_reboot=$need" ;;
       *)
         log "comin_need_to_reboot=$need; skipping reboot"
+        rm -f "$state"
+        write_metrics 0 0
         exit 0
         ;;
     esac
+
+    [ -s "$state" ] || echo "$now" > "$state"
+    pending_since=$(cat "$state")
+    ${
+      if rebootCfg.deadlineDays == null then
+        "deadline=0"
+      else
+        "deadline=$((pending_since + ${toString rebootCfg.deadlineDays} * 86400))"
+    }
+    write_metrics "$pending_since" "$deadline"
 
     uptime_sec=$(${pkgs.gawk}/bin/awk '{ print int($1) }' /proc/uptime)
     if [ "$uptime_sec" -le ${toString rebootCfg.minUptimeSec} ]; then
@@ -55,11 +82,18 @@ let
 
     sessions_out=$(${pkgs.systemd}/bin/loginctl list-sessions --no-legend || true)
     if [ -n "$sessions_out" ]; then
-      log "active session(s) present; skipping reboot"
+      if [ "$deadline" -eq 0 ] || [ "$now" -lt "$deadline" ]; then
+        log "active session(s) present; skipping reboot"
+        printf '%s\n' "$sessions_out"
+        exit 0
+      fi
+      log "reboot pending since $(date -d "@$pending_since" -Is); deadline passed, rebooting despite session(s)"
       printf '%s\n' "$sessions_out"
-      exit 0
+      ${pkgs.util-linux}/bin/wall "Reboot pending since $(date -d "@$pending_since" +%F): rebooting in 30 seconds." || true
+      sleep 30
+    else
+      log "no active sessions"
     fi
-    log "no active sessions"
 
     ${lib.optionalString (rebootCfg.preRebootCheck != null) ''
       log "running preRebootCheck"
@@ -123,6 +157,18 @@ in
         type = lib.types.ints.unsigned;
         default = 3600;
         description = "Skip reboot when host uptime is at or below this many seconds.";
+      };
+
+      deadlineDays = lib.mkOption {
+        type = lib.types.nullOr lib.types.ints.positive;
+        default = 7;
+        description = ''
+          Days a reboot may stay pending before open login sessions stop
+          blocking it. Idle herdr/pi/SSH sessions otherwise block reboots
+          forever. The CominRebootDeadlineSoon alert warns a day ahead.
+          null keeps the old behaviour (sessions always block).
+          preRebootCheck and preRebootAction still apply.
+        '';
       };
 
       preRebootCheck = lib.mkOption {
@@ -224,6 +270,7 @@ in
           Type = "oneshot";
           ExecStart = autoRebootScript;
           TimeoutStartSec = "240s";
+          StateDirectory = "comin-auto-reboot";
         };
       };
 
