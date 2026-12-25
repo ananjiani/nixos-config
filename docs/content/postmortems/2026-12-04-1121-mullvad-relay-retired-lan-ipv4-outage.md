@@ -96,7 +96,7 @@ Single points of failure that report "healthy" regardless of real state. Health 
 - [x] Fix the Loki outage (separate PR: 7-day retention, keep PVC on scale-down).
 - [x] Fix the stale `192.168.1.1` "AdGuard upstream" comments.
 - [x] Use relay IP addresses for both WireGuard peers so tunnels start without DNS.
-- [ ] Reboot-test the router: both tunnels, all four gateway monitors, kill switch and DNS must come up unattended.
+- [x] Reboot-test the router: both tunnels, all four gateway monitors, kill switch and DNS must come up unattended. Done 2026-12-25: ~2 min outage, tunnels and monitors up with no manual fixes; a 2-second egress probe through boot saw only Mullvad or no connectivity, never the WAN address; leak audit 0.
 - [ ] Back up Longhorn volumes and router config backups to Backblaze. A Longhorn snapshot dies with its volume; it is not a backup.
 
 ## Lessons
