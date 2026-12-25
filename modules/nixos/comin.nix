@@ -162,11 +162,16 @@ in
         enable = true;
         debug = false;
         desktop.enable = false;
-        # Keep prior boot entries / generations available for recovery.
+        # Comin keeps a system-profiles/comin-N-link (a GC root for a whole
+        # system) for every deployment in its history, so deployment_capacity
+        # (default 12), not the smaller capacities, bounds how many old systems
+        # stay alive. It must exceed the sum of the other three; these are the
+        # minimums Comin allows. aragorn reached 95% disk on 10 profiles.
         retention = {
-          deployment_boot_entry_capacity = 3;
-          deployment_successful_capacity = 3;
-          deployment_any_capacity = 5;
+          deployment_boot_entry_capacity = 2;
+          deployment_successful_capacity = 1;
+          deployment_any_capacity = 4;
+          deployment_capacity = 8;
         };
         exporter = {
           listen_address = cfg.listenAddress;
