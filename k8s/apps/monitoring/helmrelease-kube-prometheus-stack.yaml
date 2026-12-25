@@ -787,7 +787,10 @@ spec:
                   severity: warning
                 annotations:
                   summary: "{{ $labels.instance }} will reboot at its next auto-reboot window, even with sessions open"
-                  description: "A reboot has been pending for almost the deadline (default 7 days). The next nightly window reboots the host regardless of logged-in sessions. Save work in herdr/pi/SSH sessions, or reboot manually."
+                  description: >-
+                    A reboot has been pending for almost the deadline (default 7 days).
+                    The next nightly window reboots the host regardless of logged-in
+                    sessions. Save work in herdr/pi/SSH sessions, or reboot manually.
 
               - alert: CominSuspendedUnexpectedly
                 expr: comin_is_suspended{job="comin"} == 1
