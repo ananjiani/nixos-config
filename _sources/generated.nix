@@ -67,10 +67,10 @@
   };
   octowow = {
     pname = "octowow";
-    version = "1.6.0";
+    version = "1.6.1";
     src = fetchurl {
-      url = "https://dl.octowow.st/launcher-updates/OctoLauncher_Installer-1.6.0.exe";
-      sha256 = "sha256-wcs3h11CYOjVbq0ZDxNMLn2MWh+8H81tXo6P/DMV9g4=";
+      url = "https://dl.octowow.st/launcher-updates/OctoLauncher_Installer-1.6.1.exe";
+      sha256 = "sha256-y4Ze0+yMi9zv34aPrMfIXh+qU2On2N5Idm0PJmdyT+Q=";
     };
   };
   opendeck = {
@@ -120,10 +120,10 @@
   };
   wow-atlasloot-forever = {
     pname = "wow-atlasloot-forever";
-    version = "10537/545/AtlasLoot-Classic-Forever-1.7.8-231226-16001.zip";
+    version = "10589/391/AtlasLoot-Classic-Forever-1.8.0-251226-16001.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/10537/545/AtlasLoot-Classic-Forever-1.7.8-231226-16001.zip";
-      sha256 = "sha256-sNFrBcpqeoshvbtqYioUOKMtlIDm4NIkU9HFcTO96sI=";
+      url = "https://edge.forgecdn.net/files/10589/391/AtlasLoot-Classic-Forever-1.8.0-251226-16001.zip";
+      sha256 = "sha256-/YG1zTaSLf3Kbc21F5LTogc3W+iCETm3glenvl+IqxY=";
     };
   };
   wow-auto-potion = {
@@ -160,10 +160,10 @@
   };
   wow-cooldown-manager-centered = {
     pname = "wow-cooldown-manager-centered";
-    version = "10213/748/CooldownManagerCentered-v6.1.0.zip";
+    version = "10563/519/CooldownManagerCentered-v6.1.1.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/10213/748/CooldownManagerCentered-v6.1.0.zip";
-      sha256 = "sha256-D4cPD/ReVQfj38ZyE1bx5oGbJ6sq2m3jAsCbrD9RaIo=";
+      url = "https://edge.forgecdn.net/files/10563/519/CooldownManagerCentered-v6.1.1.zip";
+      sha256 = "sha256-agdRz1y9Eon+5Jm4OHd81h4Tmihm49HqV4jWLgNK5oc=";
     };
   };
   wow-details = {
@@ -200,10 +200,10 @@
   };
   wow-forever-quest-log = {
     pname = "wow-forever-quest-log";
-    version = "10352/923/ForeverQuestLog-0.23.2.zip";
+    version = "10575/194/ForeverQuestLog-0.24.0.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/10352/923/ForeverQuestLog-0.23.2.zip";
-      sha256 = "sha256-byV99ga7KWUcwlEC8vVxV560EHusCFrAkJ7vX3mIsEU=";
+      url = "https://edge.forgecdn.net/files/10575/194/ForeverQuestLog-0.24.0.zip";
+      sha256 = "sha256-qbwkuu1v7mnqsSkhT60ujELu+Z86aI9tG6X+I4uvdkI=";
     };
   };
   wow-itemtree = {
@@ -256,10 +256,10 @@
   };
   wow-platynator = {
     pname = "wow-platynator";
-    version = "10457/90/Platynator-557.zip";
+    version = "10584/232/Platynator-558.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/10457/90/Platynator-557.zip";
-      sha256 = "sha256-pzW9Dpean9Xj5irFFCuzkaHmeNLqC0Sb9JhyRTarf6A=";
+      url = "https://edge.forgecdn.net/files/10584/232/Platynator-558.zip";
+      sha256 = "sha256-Z0r86TFvHK38YOk9kQHi+pdphvW8iR4fS/weBDYdDF4=";
     };
   };
   wow-procdoc = {
