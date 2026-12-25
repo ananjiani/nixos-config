@@ -73,7 +73,7 @@ Hardening the router turned up more problems with the same shape: something quie
 
 - **Router DNS leaked lookups.** OPNsense Unbound forwarded every query over WAN, outside Mullvad. Guest DHCP pointed at it, NixOS hosts listed it as a second nameserver, and the router advertised itself as an IPv6 DNS server (RDNSS) on LAN. On k3s nodes CoreDNS spreads queries across every resolver in `resolv.conf`, so about two of every three cluster lookups went to Unbound, not just fallbacks. Fixed by moving guest DNS to AdGuard (DNS-only firewall opening), IoT to Quad9, NixOS hosts to AdGuard-only resolver lists, and disabling Unbound.
 - **Guest and IoT could reach the router's UI and SSH.** Their "allow internet" rules allowed everything not blocked above them, and nothing blocked the router. Now blocked except DHCP.
-- **Loki had been down since 2026-10-06.** 14-day retention needed about 20Gi and filled its 20Gi PVC; a zero-byte index file then crash-looped it. `KubePersistentVolumeFillingUp` and `KubePodCrashLooping` fired for two months unnoticed. During repair, scaling the StatefulSet to 0 deleted the PVC (chart default `whenScaled: Delete`) and, through `reclaimPolicy: Delete`, the Longhorn volume and the snapshot taken minutes earlier. All lost data was already past retention. Fixed separately: 7-day retention and `enableStatefulSetAutoDeletePVC: false`.
+- **Loki had been down since 2026-10-06.** 14-day retention needed about 20Gi and filled its 20Gi PVC; a zero-byte index file then crash-looped it. `KubePersistentVolumeFillingUp` and `KubePodCrashLooping` fired for two months unnoticed. During repair, scaling the StatefulSet to 0 deleted the PVC (chart default `whenScaled: Delete`) and, through `reclaimPolicy: Delete`, the Longhorn volume and the snapshot taken minutes earlier. All lost data was already past retention, and the daily Longhorn backup to Backblaze still holds a copy from 2026-12-02 (correction: the incident notes originally said no backup existed). Fixed separately: 7-day retention and `enableStatefulSetAutoDeletePVC: false`.
 - **Cold-start outage during the final leak test (2026-12-06, ~16:17–16:25 CST).** With Unbound off, both tunnels were disabled to prove fail-closed, then re-enabled. They did not reconnect, so protected devices had no internet for about 8 minutes. Two causes: the peers used relay hostnames, which the router could not resolve because its first resolver (AdGuard) needs a tunnel (`wg syncconf: Name does not resolve`); and toggling the peers off and on left both WireGuard instances with no peer attached. Fixed by switching both peers to the relays' IPv4 addresses (also in `secret/terraform/mullvad{,_b}`) and re-attaching each peer to its instance. The leak test itself passed: nothing protected reached WAN.
 
 ## Is This a Pattern?
@@ -96,8 +96,9 @@ Single points of failure that report "healthy" regardless of real state. Health 
 - [x] Fix the Loki outage (separate PR: 7-day retention, keep PVC on scale-down).
 - [x] Fix the stale `192.168.1.1` "AdGuard upstream" comments.
 - [x] Use relay IP addresses for both WireGuard peers so tunnels start without DNS.
-- [ ] Reboot-test the router: both tunnels, all four gateway monitors, kill switch and DNS must come up unattended.
-- [ ] Back up Longhorn volumes and router config backups to Backblaze. A Longhorn snapshot dies with its volume; it is not a backup.
+- [x] Reboot-test the router: both tunnels, all four gateway monitors, kill switch and DNS must come up unattended. Done 2026-12-25: ~2 min outage, tunnels and monitors up with no manual fixes; a 2-second egress probe through boot saw only Mullvad or no connectivity, never the WAN address; leak audit 0.
+- [ ] Fix Longhorn offsite backups: daily backups to Backblaze exist, but since 2026-12-23 most volumes fail with "Failed to get the Snapshot" and `LonghornBackupStale` fires for 12 volumes. A Longhorn snapshot dies with its volume; only the Backblaze copy is a backup.
+- [ ] Copy the encrypted router config backups offsite (Backblaze).
 
 ## Lessons
 
