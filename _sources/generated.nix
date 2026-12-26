@@ -120,10 +120,10 @@
   };
   wow-atlasloot-forever = {
     pname = "wow-atlasloot-forever";
-    version = "10589/391/AtlasLoot-Classic-Forever-1.8.0-251226-16001.zip";
+    version = "10612/435/AtlasLoot-Classic-Forever-1.8.1-261226-16001.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/10589/391/AtlasLoot-Classic-Forever-1.8.0-251226-16001.zip";
-      sha256 = "sha256-/YG1zTaSLf3Kbc21F5LTogc3W+iCETm3glenvl+IqxY=";
+      url = "https://edge.forgecdn.net/files/10612/435/AtlasLoot-Classic-Forever-1.8.1-261226-16001.zip";
+      sha256 = "sha256-zbbphmLNcMgY90engpIXnJD1QANHL2PZ1IPZpcdZ0Rk=";
     };
   };
   wow-auto-potion = {
@@ -208,10 +208,10 @@
   };
   wow-itemtree = {
     pname = "wow-itemtree";
-    version = "10501/665/ItemTree-v1.4.7-forever.zip";
+    version = "10613/256/ItemTree-v1.4.8-forever.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/10501/665/ItemTree-v1.4.7-forever.zip";
-      sha256 = "sha256-pFy692e7rZFWH02xRjAizkhFWaqq8i2RGNmJB/I8kK4=";
+      url = "https://edge.forgecdn.net/files/10613/256/ItemTree-v1.4.8-forever.zip";
+      sha256 = "sha256-VTcfQC19yc7Uzmfo+lRIML+5+QPC3mLNo4wdID/n33c=";
     };
   };
   wow-leatrix-maps = {
@@ -272,10 +272,10 @@
   };
   wow-questie = {
     pname = "wow-questie";
-    version = "v12.22.0+v1.1.16";
+    version = "v12.22.1+v1.1.17";
     src = fetchurl {
-      url = "https://github.com/Questie/Questie/releases/download/bundle%2Fv12.22.0+v1.1.16/Questie-v12.22.0+v1.1.16.zip";
-      sha256 = "sha256-PJn9taISSQWJgkFlg8huhaDNIRhOx7DPrjQn0qiPcF4=";
+      url = "https://github.com/Questie/Questie/releases/download/bundle%2Fv12.22.1+v1.1.17/Questie-v12.22.1+v1.1.17.zip";
+      sha256 = "sha256-ACf9PV+2fnORqzaxggUUA4AyL6LuWj5t5Ebg7nAS+lU=";
     };
   };
   wow-spoken-audio-gossip = {
