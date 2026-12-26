@@ -29,10 +29,10 @@ It was cordoned and removed from Longhorn replica scheduling on 2026-08-15 "unti
 
 ## Decision Outcome
 
-Chosen option: 1, DNS only, because it removes rivendell from every path where a sudden power-off causes damage (replicas, backup ownership, scheduled pods) while keeping its useful role as the fourth AdGuard node.
+Chosen option: 1, DNS only, because it removes rivendell from every path where a sudden power-off causes damage (Longhorn manager, replicas, backup ownership, scheduled pods) while keeping its useful role as the fourth AdGuard node.
 
 - k3s node stays cordoned; `NodeCordonedTooLong` excludes it.
-- `longhornManager.nodeSelector` pins longhorn-manager to `node-role.kubernetes.io/control-plane=true` (the three VMs), so no instance-manager or backup work lands on rivendell. Its Longhorn node object is deleted once the manager is gone.
+- `longhornManager.nodeSelector` pins longhorn-manager to `node-role.kubernetes.io/control-plane=true` (the three VMs), so no instance-manager or backup ownership lands on rivendell. Once its Longhorn node reports `Ready=False` (`ManagerPodMissing`), the node object is deleted as cleanup. Engine-image and CSI plugin DaemonSet pods still run there; they hold no data.
 - The probation workload is removed.
 
 ### Consequences
@@ -41,13 +41,13 @@ Chosen option: 1, DNS only, because it removes rivendell from every path where a
 - Good: the cordon is documented instead of looking like a forgotten maintenance step.
 - Bad: three Longhorn nodes only; `defaultReplicaCount: 3` leaves no spare node for rebuilds.
 - Bad: rivendell's CPU/RAM sit idle for Kubernetes.
-- Neutral: DaemonSets (metallb, alloy, CSI plugin) still run there; they hold no state.
+- Neutral: DaemonSets (metallb, alloy, Longhorn engine-image and CSI plugin) still run there; they hold no state.
 - Neutral: AdGuard on rivendell is still the last DNS fallback and still has no UPS.
 
 ### Confirmation
 
 - `kubectl -n longhorn-system get pods -o wide` shows no longhorn-manager or instance-manager on rivendell.
-- `LonghornBackupStale` clears and nightly backups complete for every volume.
+- A new nightly backup completes for every volume and `LonghornBackupStale` clears. Backup requests stuck on rivendell are cleaned up only after checking they failed; deleting a Backup CR also deletes that backup in S3 unless it carries `longhorn.io/delete-custom-resource-only`.
 - SMART "Unsafe Shutdowns" on rivendell (48 on 2026-12-26) is the cheap check for further power loss.
 
 ## Pros and Cons of the Options
@@ -68,4 +68,4 @@ Chosen option: 1, DNS only, because it removes rivendell from every path where a
 ### 3. Remove from the cluster
 
 - Good: simplest mental model.
-- Bad: loses the fourth AdGuard node and the metrics/log agents for nothing; DNS does not depend on k3s.
+- Bad: if it means powering the host off, it loses the fourth AdGuard node. Removing only its k3s membership would keep AdGuard (a host service) but drop the metrics/log agents for little gain.

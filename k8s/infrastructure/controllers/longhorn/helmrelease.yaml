@@ -42,6 +42,12 @@ spec:
     longhornManager:
       nodeSelector:
         node-role.kubernetes.io/control-plane: "true"
+      # Roll managers one at a time on same-version changes; the chart default
+      # (100%) restarts every manager together. Revisit for chart upgrades,
+      # whose flow expects old managers gone before new ones start.
+      updateStrategy:
+        rollingUpdate:
+          maxUnavailable: 1
     defaultBackupStore:
       backupTarget: "s3://ammars-homelab-offsite@us-east-005/longhorn/"
       backupTargetCredentialSecret: longhorn-backup
