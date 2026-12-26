@@ -35,6 +35,13 @@ spec:
       nodeDownPodDeletionPolicy: delete-statefulset-pod
     # Longhorn 1.12 manages the BackupTarget CR through defaultBackupStore,
     # rather than the legacy defaultSettings keys.
+    # Keep longhorn-manager (and so instance-managers and backup ownership) off
+    # rivendell: bare metal, no UPS, repeated hard power-offs (ADR-016). A
+    # broken instance-manager there stalled most offsite backups from
+    # 2026-12-23. The three control-plane VMs are the only storage nodes.
+    longhornManager:
+      nodeSelector:
+        node-role.kubernetes.io/control-plane: "true"
     defaultBackupStore:
       backupTarget: "s3://ammars-homelab-offsite@us-east-005/longhorn/"
       backupTargetCredentialSecret: longhorn-backup

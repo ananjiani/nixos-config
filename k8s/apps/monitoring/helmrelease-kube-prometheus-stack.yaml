@@ -630,7 +630,8 @@ spec:
           - name: k8s-node-scheduling
             rules:
               - alert: NodeCordonedTooLong
-                expr: kube_node_spec_unschedulable == 1
+                # rivendell is cordoned on purpose (ADR-016)
+                expr: kube_node_spec_unschedulable{node!="rivendell"} == 1
                 for: 1h
                 labels:
                   severity: warning
