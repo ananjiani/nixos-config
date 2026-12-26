@@ -133,8 +133,6 @@ spec:
           url: http://attic-external.attic.svc:8080
         - name: homepage
           url: http://homepage.homepage.svc:3000
-        - name: headscale
-          url: http://headscale.headscale.svc:8080/health
         # ── Voicemail pipeline dependencies ──
         - name: whisper-vip
           url: 192.168.1.54:10300
