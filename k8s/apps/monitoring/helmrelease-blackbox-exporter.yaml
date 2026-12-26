@@ -133,6 +133,9 @@ spec:
           url: http://attic-external.attic.svc:8080
         - name: homepage
           url: http://homepage.homepage.svc:3000
+        # Grafana is LAN-only (grafana.lan, lan-ca cert); no public name exists.
+        - name: grafana
+          url: http://kube-prometheus-stack-grafana.monitoring.svc:80/api/health
         # ── Voicemail pipeline dependencies ──
         - name: whisper-vip
           url: 192.168.1.54:10300
@@ -146,13 +149,13 @@ spec:
           url: https://immich.dimensiondoor.xyz
         - name: external-authentik
           url: https://auth.dimensiondoor.xyz
+        # Home (in-cluster) ntfy via Traefik. ntfy.lan can't be on the Let's Encrypt
+        # cert, and ntfy.dimensiondoor.xyz resolves to erebor's ntfy instead.
         - name: external-ntfy
-          url: https://ntfy.lan
+          url: https://ntfy-home.dimensiondoor.xyz
         - name: external-home-assistant
           url: https://ha.dimensiondoor.xyz
         - name: external-homepage
           url: https://home.dimensiondoor.xyz
         - name: external-headscale
           url: https://ts.dimensiondoor.xyz/health
-        - name: external-grafana
-          url: https://grafana.dimensiondoor.xyz
