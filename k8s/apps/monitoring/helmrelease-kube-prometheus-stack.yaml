@@ -63,6 +63,11 @@ spec:
     grafana:
       enabled: true
       adminPassword: "prom-operator"
+      # RWO Longhorn volume: a rolling update starts the new pod first, which
+      # can't attach the volume held by the old pod on another node and
+      # deadlocks (2026-12-26, chart 81.6.9 bump). Stop the old pod first.
+      deploymentStrategy:
+        type: Recreate
       persistence:
         enabled: true
         storageClassName: longhorn
