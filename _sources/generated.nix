@@ -75,10 +75,10 @@
   };
   opendeck = {
     pname = "opendeck";
-    version = "2.14.3";
+    version = "2.14.4";
     src = fetchurl {
-      url = "https://github.com/nekename/OpenDeck/releases/download/v2.14.3/opendeck_2.14.3_amd64.AppImage";
-      sha256 = "sha256-O20pMXWhh7C/qnY2voo/AhNABHqU8nOpEBS45LkMMvM=";
+      url = "https://github.com/nekename/OpenDeck/releases/download/v2.14.4/opendeck_2.14.4_amd64.AppImage";
+      sha256 = "sha256-x39/xPpPpeSsrZn9SSnAQC0DQnDIbqsbw45Jxk0CQJY=";
     };
   };
   smithay-hdr = {
@@ -120,10 +120,10 @@
   };
   wow-atlasloot-forever = {
     pname = "wow-atlasloot-forever";
-    version = "10612/435/AtlasLoot-Classic-Forever-1.8.1-261226-16001.zip";
+    version = "10638/688/AtlasLoot-Classic-Forever-1.8.2-271226-16001.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/10612/435/AtlasLoot-Classic-Forever-1.8.1-261226-16001.zip";
-      sha256 = "sha256-zbbphmLNcMgY90engpIXnJD1QANHL2PZ1IPZpcdZ0Rk=";
+      url = "https://edge.forgecdn.net/files/10638/688/AtlasLoot-Classic-Forever-1.8.2-271226-16001.zip";
+      sha256 = "sha256-C5d1/L307mqgrzhKycgTBn82cmXYP+mSN9nWZ5f9G4U=";
     };
   };
   wow-auto-potion = {
@@ -256,10 +256,10 @@
   };
   wow-platynator = {
     pname = "wow-platynator";
-    version = "10584/232/Platynator-558.zip";
+    version = "10631/654/Platynator-560.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/10584/232/Platynator-558.zip";
-      sha256 = "sha256-Z0r86TFvHK38YOk9kQHi+pdphvW8iR4fS/weBDYdDF4=";
+      url = "https://edge.forgecdn.net/files/10631/654/Platynator-560.zip";
+      sha256 = "sha256-Jy/CDWY5KCfpM+MDK5v/zPekmvdk/SF8RKXEHt9N85s=";
     };
   };
   wow-procdoc = {
@@ -280,50 +280,50 @@
   };
   wow-spoken-audio-gossip = {
     pname = "wow-spoken-audio-gossip";
-    version = "10547/439/SpokenQuestsAudioGossip-3.3.0.zip";
+    version = "10629/628/SpokenQuestsAudioGossip-3.4.0.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/10547/439/SpokenQuestsAudioGossip-3.3.0.zip";
-      sha256 = "sha256-Z+hO3goWfMrjAOfAdS+2JQ7TbQL68r+N+j8Oqz7vjME=";
+      url = "https://edge.forgecdn.net/files/10629/628/SpokenQuestsAudioGossip-3.4.0.zip";
+      sha256 = "sha256-dZZFVnJ82svA9iFhn5OBcx/SVepN36sRSHBvAZsKSaY=";
     };
   };
   wow-spoken-audio-places = {
     pname = "wow-spoken-audio-places";
-    version = "10547/824/SpokenPlacesAudio-2.3.0.zip";
+    version = "10627/91/SpokenPlacesAudio-2.3.1.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/10547/824/SpokenPlacesAudio-2.3.0.zip";
-      sha256 = "sha256-rM+hNCQh28bfvCfg/U0ZYXtMCh5UG5qfEhDiGzHYOCA=";
+      url = "https://edge.forgecdn.net/files/10627/91/SpokenPlacesAudio-2.3.1.zip";
+      sha256 = "sha256-0yInpgvR4oL/VOzuzw4klCehp/GcYOVwUeKqelUa62w=";
     };
   };
   wow-spoken-audio-quests-alliance = {
     pname = "wow-spoken-audio-quests-alliance";
-    version = "10547/426/SpokenQuestsAudioAlliance-3.3.0.zip";
+    version = "10626/997/SpokenQuestsAudioAlliance-3.4.0.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/10547/426/SpokenQuestsAudioAlliance-3.3.0.zip";
-      sha256 = "sha256-3fzVQq8UHwsP0J/w+R2IPyiPNKI7BQftyUG3DSk/4zw=";
+      url = "https://edge.forgecdn.net/files/10626/997/SpokenQuestsAudioAlliance-3.4.0.zip";
+      sha256 = "sha256-rZh7X9wmgUoqPkU1jq92srpgk5qf/5cXwIpWrTPfX+c=";
     };
   };
   wow-spoken-audio-quests-horde = {
     pname = "wow-spoken-audio-quests-horde";
-    version = "10547/402/SpokenQuestsAudioHorde-3.3.0.zip";
+    version = "10627/60/SpokenQuestsAudioHorde-3.4.0.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/10547/402/SpokenQuestsAudioHorde-3.3.0.zip";
-      sha256 = "sha256-1luLsIFGWK+U4CkyCnQWUmjKQ/3qNFsmb4zKUYSjuNQ=";
+      url = "https://edge.forgecdn.net/files/10627/60/SpokenQuestsAudioHorde-3.4.0.zip";
+      sha256 = "sha256-mkfIQje3iRfZLkS7YUXqAgdsL2MdPoFD98fy8dV87mI=";
     };
   };
   wow-spoken-audio-quests-shared = {
     pname = "wow-spoken-audio-quests-shared";
-    version = "10547/303/SpokenQuestsAudioShared-3.3.0.zip";
+    version = "10629/629/SpokenQuestsAudioShared-3.4.0.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/10547/303/SpokenQuestsAudioShared-3.3.0.zip";
-      sha256 = "sha256-gLdU7EfTst6/QuAY4NRVATaap0aumNMTFcBMYHbR3G4=";
+      url = "https://edge.forgecdn.net/files/10629/629/SpokenQuestsAudioShared-3.4.0.zip";
+      sha256 = "sha256-KE+2c5d4hZUWCPkZwtRlWDQw3BFCmx7CgQQ4+Cd5JbE=";
     };
   };
   wow-spoken-audio-readables = {
     pname = "wow-spoken-audio-readables";
-    version = "10547/875/SpokenReadablesAudio-2.6.0.zip";
+    version = "10627/124/SpokenReadablesAudio-2.6.1.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/10547/875/SpokenReadablesAudio-2.6.0.zip";
-      sha256 = "sha256-HRijn3lD/HCPLbbYPwesrACXwTl7kzfwvnYkqrusapc=";
+      url = "https://edge.forgecdn.net/files/10627/124/SpokenReadablesAudio-2.6.1.zip";
+      sha256 = "sha256-zxTrS/ru+Huhklapx2H3Z0/4F8IY6eArFuFRcdcGSyI=";
     };
   };
   wow-total-rp-3 = {
