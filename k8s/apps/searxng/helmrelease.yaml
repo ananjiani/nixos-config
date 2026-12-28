@@ -19,7 +19,7 @@ spec:
     # Pinned: `latest` changed engine defaults under us on a pod restart.
     image:
       repository: searxng/searxng
-      tag: "2026.12.19-d32e8c0b9"
+      tag: "2026.12.26-b034a411c"
     config:
       # settings.yml comes from the searxng-settings Secret (see
       # externalsecret.yaml) because engine API keys can only live in the
