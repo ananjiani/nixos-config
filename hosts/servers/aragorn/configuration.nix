@@ -553,6 +553,15 @@ in
   # Keep the user manager alive for persistent agent sessions and user secrets.
   users.users.ammar.linger = true;
 
+  # Nightly ammars-pc-deploy substitutes the whole desktop closure (~30 GiB)
+  # onto this disk; weekly nix-gc let a few nights fill / to 86-95%. The
+  # daemon garbage-collects during builds/substitution when free space drops
+  # below min-free, until max-free is available.
+  nix.settings = {
+    min-free = 10 * 1024 * 1024 * 1024;
+    max-free = 30 * 1024 * 1024 * 1024;
+  };
+
   # Dev/agent tooling on top of the minimal shared server home profile.
   home-manager.users.ammar = {
     imports = [
