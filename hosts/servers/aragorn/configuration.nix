@@ -556,10 +556,12 @@ in
   # Nightly ammars-pc-deploy substitutes the whole desktop closure (~30 GiB)
   # onto this disk; weekly nix-gc let a few nights fill / to 86-95%. The
   # daemon garbage-collects during builds/substitution when free space drops
-  # below min-free, until max-free is available.
+  # below min-free, until max-free is available. min-free stays above the
+  # HostDiskSpaceWarning line (20% of the 126 GiB root, ~25 GiB) so cleanup
+  # starts before alerts fire.
   nix.settings = {
-    min-free = 10 * 1024 * 1024 * 1024;
-    max-free = 30 * 1024 * 1024 * 1024;
+    min-free = 30 * 1024 * 1024 * 1024;
+    max-free = 50 * 1024 * 1024 * 1024;
   };
 
   # Dev/agent tooling on top of the minimal shared server home profile.
