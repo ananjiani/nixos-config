@@ -1,0 +1,6 @@
+## Interface: 16001
+## Title: LastStance
+## Notes: Adds a [laststance:N] condition to M6 and OPie macros, true when the stance you were in before this one was N.
+## Dependencies: OPie
+
+LastStance.lua
