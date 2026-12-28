@@ -712,6 +712,11 @@
                 p: (p.pname or "") == "Syndicator"
               ) self.homeConfigurations."ammar@ammars-pc".config.programs.wow.versions.forever.addonPackages
             );
+            cooldownManager = builtins.head (
+              builtins.filter (
+                p: (p.name or "") == "wow-cooldown-manager-centered"
+              ) self.homeConfigurations."ammar@ammars-pc".config.programs.wow.versions.forever.addonPackages
+            );
             questLog = builtins.head (
               builtins.filter (
                 p: (p.name or "") == "wow-forever-quest-log"
@@ -726,6 +731,7 @@
             ${pkgs.lua5_1}/bin/lua ${./tests/questchain.lua} ${./modules/dendritic/wow-addons/QuestChain/QuestChain.lua} ${questLog}/ForeverQuestLog/Actions.lua
             ${pkgs.lua5_1}/bin/lua ${./tests/potion-or-food.lua} ${./modules/dendritic/wow-addons/PotionOrFood/PotionOrFood.lua}
             ${pkgs.lua5_1}/bin/lua ${./tests/swingqueue.lua} ${./modules/dendritic/wow-addons/SwingQueue/SwingQueue.lua}
+            ${pkgs.lua5_1}/bin/lua ${./tests/cmc-m6-keybinds.lua} ${cooldownManager}/CooldownManagerCentered/modules/keybinds.lua
             ${pkgs.lua5_1}/bin/lua ${./tests/laststance.lua} ${./modules/dendritic/wow-addons/LastStance/LastStance.lua}
             ${pkgs.lua5_1}/bin/lua ${./tests/itemtree-search.lua} ${./modules/dendritic/wow-addons/ItemTreeSearch/ItemTreeSearch.lua} ${syndicator}/Syndicator/Search/CheckItem.lua
             ${pkgs.python3}/bin/python3 - ${pkgs.writeShellScript "syndicator-keyword-patch" syndicator.postFixup} ${syndicator}/Syndicator/Search/CheckItem.lua <<'PY'
