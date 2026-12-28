@@ -120,18 +120,18 @@
   };
   wow-atlasloot-forever = {
     pname = "wow-atlasloot-forever";
-    version = "10638/688/AtlasLoot-Classic-Forever-1.8.2-271226-16001.zip";
+    version = "10665/30/AtlasLoot-Classic-Forever-1.8.3-281226-16001.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/10638/688/AtlasLoot-Classic-Forever-1.8.2-271226-16001.zip";
-      sha256 = "sha256-C5d1/L307mqgrzhKycgTBn82cmXYP+mSN9nWZ5f9G4U=";
+      url = "https://edge.forgecdn.net/files/10665/30/AtlasLoot-Classic-Forever-1.8.3-281226-16001.zip";
+      sha256 = "sha256-nV9D0AeMCpj1IbWODs/SE2Lr/+SLUG23iz1pu74IPTs=";
     };
   };
   wow-auto-potion = {
     pname = "wow-auto-potion";
-    version = "10378/470/AutoPotion-4.2.4.zip";
+    version = "10643/39/AutoPotion-4.2.5.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/10378/470/AutoPotion-4.2.4.zip";
-      sha256 = "sha256-65qAK8+eacyLy4f7lHWMPTE0iL3UuP6oFHgqhEuVc1M=";
+      url = "https://edge.forgecdn.net/files/10643/39/AutoPotion-4.2.5.zip";
+      sha256 = "sha256-xQLQMvIKOiIYNKsgQGYMY90Fnkz4HTYkQcHLAej4vnM=";
     };
   };
   wow-bartender4 = {
@@ -216,18 +216,18 @@
   };
   wow-leatrix-maps = {
     pname = "wow-leatrix-maps";
-    version = "10508/85/Leatrix_Maps-1.60.47-forever.zip";
+    version = "10657/441/Leatrix_Maps-1.60.48-forever.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/10508/85/Leatrix_Maps-1.60.47-forever.zip";
-      sha256 = "sha256-PGybRmVB4YG3yM/JZulyQfKNFkSvZ7IqKXL6C/TLdQE=";
+      url = "https://edge.forgecdn.net/files/10657/441/Leatrix_Maps-1.60.48-forever.zip";
+      sha256 = "sha256-VQuoB2oupyNHr9X6XdhHzs5nJm4+wt/mUQCeKC49DV0=";
     };
   };
   wow-leatrix-plus = {
     pname = "wow-leatrix-plus";
-    version = "10486/772/Leatrix_Plus-1.60.47-forever.zip";
+    version = "10657/444/Leatrix_Plus-1.60.48-forever.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/10486/772/Leatrix_Plus-1.60.47-forever.zip";
-      sha256 = "sha256-2ve6+kyheULGdhk9WpoOk0iV+HnI6ZFv6OmhwHj+7Hs=";
+      url = "https://edge.forgecdn.net/files/10657/444/Leatrix_Plus-1.60.48-forever.zip";
+      sha256 = "sha256-96t25m7zvQ3cROfohD9PnFBksj+I+cOUx2H6rM/oYNw=";
     };
   };
   wow-macroforge = {
@@ -256,10 +256,10 @@
   };
   wow-platynator = {
     pname = "wow-platynator";
-    version = "10631/654/Platynator-560.zip";
+    version = "10652/810/Platynator-561.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/10631/654/Platynator-560.zip";
-      sha256 = "sha256-Jy/CDWY5KCfpM+MDK5v/zPekmvdk/SF8RKXEHt9N85s=";
+      url = "https://edge.forgecdn.net/files/10652/810/Platynator-561.zip";
+      sha256 = "sha256-iVXG8DdQt1Lj4xhTU2PZeT7OtUCZW7HvPORzqpIpb3A=";
     };
   };
   wow-procdoc = {
