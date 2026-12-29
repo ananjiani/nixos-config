@@ -461,6 +461,9 @@
       deploy.nodes = {
         ammars-pc = {
           hostname = "ammars-pc.lan";
+          # systemd-boot syncs /boot, which waits behind writeback of the freshly
+          # copied closure on the slow root SSD; that took ~5 min (default: 4).
+          activationTimeout = 900;
           profilesOrder = [
             "system"
             "home"
