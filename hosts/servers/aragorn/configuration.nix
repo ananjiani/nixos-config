@@ -115,7 +115,7 @@ let
   ammarsPcDeploy = pkgs.writeShellApplication {
     name = "ammars-pc-deploy";
     # SC2029: the marker SSH command intentionally expands $sha/$marker on
-    # the client ($sha is validated [0-9a-f]{40} first). SC2329: marker_clear
+    # the client ($sha is validated [0-9a-f]{40} first). SC2329: deploy_cleanup
     # runs via the EXIT trap.
     excludeShellChecks = [
       "SC2029"
@@ -443,10 +443,24 @@ let
       # so both deploy-rs profile activations re-check lock/maintenance/repo
       # state right before mutating the system.
       marker=/run/ammars-pc-auto-deploy
-      marker_clear() {
-        ssh "''${SSH_OPTS[@]}" "root@$HOST" "rm -f $marker" >/dev/null 2>&1 || true
+      # The build can outlast swayidle's 30-min suspend, which cut the PC off
+      # mid-copy. Block sleep while deploying (2h cap in case cleanup never runs).
+      # swayidle fires once per idle period, so suspend later ourselves if still
+      # locked; the delay lets writeback finish on the slow root SSD first.
+      awake=ammars-pc-deploy-awake
+      sw=/run/current-system/sw/bin
+      deploy_cleanup() {
+        ssh "''${SSH_OPTS[@]}" "root@$HOST" "rm -f $marker; systemctl stop $awake.service; \
+          systemd-run --quiet --collect --unit=$awake-sleep --on-active=10min \
+          $sw/bash -c 'if $sw/pgrep -x swaylock >/dev/null; then $sw/systemctl suspend; fi'" >/dev/null 2>&1 || true
       }
-      trap marker_clear EXIT
+      trap deploy_cleanup EXIT
+      if ! ssh "''${SSH_OPTS[@]}" "root@$HOST" "systemctl stop $awake-sleep.timer $awake.service 2>/dev/null; \
+        systemd-run --quiet --collect --unit=$awake --property=RuntimeMaxSec=2h \
+        $sw/systemd-inhibit --what=sleep --mode=block --who=ammars-pc-deploy --why='nightly deploy' $sw/sleep infinity"; then
+        echo "ammars-pc-deploy: could not block sleep" >&2
+        finish failure "$sha" 1 1
+      fi
       # Root owns the marker, but standalone Home Manager runs the guard as
       # ammar and must read it. Write atomically with mode 0644.
       if ! ssh "''${SSH_OPTS[@]}" "root@$HOST" \
