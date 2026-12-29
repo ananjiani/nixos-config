@@ -859,7 +859,6 @@ _:
                   baganator
                   bug-grabber
                   bugsack
-                  forever-dungeon-journal
                   forever-loot-sparkles
                   opie
                   spoken

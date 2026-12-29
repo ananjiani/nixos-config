@@ -141,6 +141,11 @@ fetch.url = "https://edge.forgecdn.net/files/$ver"
 src.cmd = "scripts/cf-forever-latest cooldown-manager-centered"
 fetch.url = "https://edge.forgecdn.net/files/$ver"
 
+# DungeonJournal; nix-warcraft's pin is stuck on 2.0.1.
+[wow-dungeon-journal]
+src.cmd = "scripts/cf-forever-latest 1707971"
+fetch.url = "https://edge.forgecdn.net/files/$ver"
+
 [wow-edit-mode-expanded]
 src.cmd = "scripts/cf-forever-latest edit-mode-expanded"
 fetch.url = "https://edge.forgecdn.net/files/$ver"
