@@ -323,6 +323,21 @@
         },
         "version": "10500/427/DialogueUI-1.0.7-e.zip"
     },
+    "wow-dungeon-journal": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "wow-dungeon-journal",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-AbuLCwGppBPxijHg6cUpjx/yVJbmRYH396jPgpg0MOU=",
+            "type": "url",
+            "url": "https://edge.forgecdn.net/files/10662/723/DungeonJournal4.0.3.zip"
+        },
+        "version": "10662/723/DungeonJournal4.0.3.zip"
+    },
     "wow-edit-mode-expanded": {
         "cargoLock": null,
         "date": null,

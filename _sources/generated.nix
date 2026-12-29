@@ -182,6 +182,14 @@
       sha256 = "sha256-XMlKgyXGYqrvVhA8P43IfAi/p244K8rly18UIHSnJ1s=";
     };
   };
+  wow-dungeon-journal = {
+    pname = "wow-dungeon-journal";
+    version = "10662/723/DungeonJournal4.0.3.zip";
+    src = fetchurl {
+      url = "https://edge.forgecdn.net/files/10662/723/DungeonJournal4.0.3.zip";
+      sha256 = "sha256-AbuLCwGppBPxijHg6cUpjx/yVJbmRYH396jPgpg0MOU=";
+    };
+  };
   wow-edit-mode-expanded = {
     pname = "wow-edit-mode-expanded";
     version = "10403/881/EditModeExpanded-12.1-030.zip";
