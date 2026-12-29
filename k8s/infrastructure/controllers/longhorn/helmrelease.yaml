@@ -10,7 +10,7 @@ spec:
     spec:
       chart: longhorn
       # Pin schema-sensitive chart values; review upgrades explicitly.
-      version: "1.12.1"
+      version: "1.13.1"
       sourceRef:
         kind: HelmRepository
         name: longhorn
