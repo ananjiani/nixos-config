@@ -21,7 +21,7 @@ mock.module("@earendil-works/pi-ai", () => ({
 const { default: customCompaction } = await import("./extensions/custom-compaction.ts");
 
 const FLASH_PROVIDER = "opencode-go";
-const FLASH_MODEL = "deepseek-v4-flash";
+const FLASH_MODEL = "deepseek-v4.1-flash";
 
 const usage = {
 	input: 1,
@@ -82,6 +82,7 @@ function compactEvent(overrides: Record<string, unknown> = {}) {
 			tokensBefore: 42,
 			firstKeptEntryId: "entry-1",
 			previousSummary: "old summary",
+			fileOps: { read: new Set<string>(), written: new Set<string>(), edited: new Set<string>() },
 		},
 		...overrides,
 	};
@@ -92,12 +93,19 @@ function ctxFor(
 	find: (provider: string, modelId: string) => unknown,
 ) {
 	return {
-		ui: { notify: mock(() => {}) },
-		modelRegistry: { find: mock(find), complete: mock(complete) },
+		hasUI: true,
+		model: { provider: "openai-codex", id: "session-model" },
+		scopedModels: [] as unknown[],
+		ui: {
+			notify: mock((_message: string, _level: string) => {}),
+			setStatus: mock((_key: string, _text?: string) => {}),
+			select: mock(async (_title: string, _options: string[]): Promise<string | undefined> => undefined),
+		},
+		modelRegistry: { find: mock(find), complete: mock(complete), getAvailable: mock(() => [] as unknown[]) },
 	};
 }
 
-// Every find call must resolve only opencode-go/deepseek-v4-flash, including
+// Every find call must resolve only opencode-go/deepseek-v4.1-flash, including
 // error paths. Returns `result` so callers can simulate a missing model.
 function findFlash(result: unknown) {
 	return (provider: string, modelId: string) => {
@@ -124,6 +132,7 @@ test("accepted summary keeps usage and kept-entry boundary", async () => {
 			firstKeptEntryId: "entry-1",
 			tokensBefore: 42,
 			usage,
+			details: { readFiles: [], modifiedFiles: [] },
 		},
 	});
 	expect(ctx.modelRegistry.complete.mock.calls).toHaveLength(1);
@@ -235,19 +244,18 @@ test("request options use no cache, fresh session ids, clamped maxTokens, and no
 	expect(smallOpts.cacheRetention).toBe("none");
 	expect(smallOpts.sessionId).toBe("sid-1");
 	expect(smallOpts.maxTokens).toBe(100);
-	expect(smallOpts.signal).toBe(signal);
+	expect(smallOpts.signal).toBeInstanceOf(AbortSignal);
 	expect(smallOpts.reasoningEffort).toBeUndefined();
 	expect(small.modelRegistry.complete.mock.calls[0][1]).toEqual({ messages: expect.any(Array) });
 
 	// Repeated accepted compaction gets a fresh session id and default clamp.
-	const big = ctxFor(async () => assistant("big ok"), findFlash(model(FLASH_MODEL, 20000)));
+	const big = ctxFor(async () => assistant("big ok"), findFlash(model(FLASH_MODEL, 384000)));
 	await handler(compactEvent({ signal }), big);
 	const bigOpts = big.modelRegistry.complete.mock.calls[0][2] as Record<string, unknown>;
 	expect(bigOpts.cacheRetention).toBe("none");
 	expect(bigOpts.sessionId).toBe("sid-2");
 	expect(bigOpts.sessionId).not.toBe(smallOpts.sessionId);
-	expect(bigOpts.maxTokens).toBe(8192);
-	expect(bigOpts.signal).toBe(signal);
+	expect(bigOpts.maxTokens).toBe(16000);
 	expect(bigOpts.reasoningEffort).toBeUndefined();
 });
 
@@ -269,4 +277,114 @@ test("prompt keeps constraints, custom instructions, previous summary, and retai
 	expect(prompt).toContain("Recent turns stay in context");
 	expect(prompt).not.toContain("replaces the full history");
 	expect(prompt).not.toContain("replace the ENTIRE conversation history");
+});
+
+test("shows the model while running, then clears it", async () => {
+	const handler = loadHandler();
+	const ctx = ctxFor(async () => assistant("ok"), findFlash(model(FLASH_MODEL)));
+
+	await handler(compactEvent({ reason: "threshold" }), ctx);
+
+	expect(ctx.ui.select).not.toHaveBeenCalled();
+	expect(ctx.ui.setStatus.mock.calls.map((call) => call[1])).toEqual([
+		`Compacting with ${FLASH_PROVIDER}/${FLASH_MODEL}`,
+		undefined,
+	]);
+});
+
+test("failure warning names the model, the reason, and the fallback", async () => {
+	const handler = loadHandler();
+	const ctx = ctxFor(
+		async () => assistant("", "error", { errorMessage: "quota exceeded" }),
+		findFlash(model(FLASH_MODEL)),
+	);
+
+	expect(await handler(compactEvent(), ctx)).toBeUndefined();
+	expect(ctx.ui.notify.mock.calls).toEqual([
+		[
+			`Compaction with ${FLASH_PROVIDER}/${FLASH_MODEL} failed: quota exceeded. Using openai-codex/session-model instead.`,
+			"warning",
+		],
+	]);
+	expect(ctx.ui.setStatus.mock.calls.at(-1)?.[1]).toBeUndefined();
+});
+
+test("timeout falls back instead of cancelling", async () => {
+	const handler = loadHandler();
+	const realTimeout = AbortSignal.timeout;
+	AbortSignal.timeout = () => AbortSignal.abort();
+	try {
+		const ctx = ctxFor(async () => assistant("", "aborted"), findFlash(model(FLASH_MODEL)));
+		expect(await handler(compactEvent(), ctx)).toBeUndefined();
+		expect(ctx.ui.notify.mock.calls[0][0]).toContain("no answer after 300s");
+	} finally {
+		AbortSignal.timeout = realTimeout;
+	}
+});
+
+test("manual compaction uses the picked model, including ids with slashes", async () => {
+	const handler = loadHandler();
+	const picked = { ...model("vendor/other"), provider: "router" };
+	const ctx = ctxFor(async () => assistant("ok"), () => picked);
+	ctx.scopedModels = [{ model: picked }];
+	ctx.ui.select.mockResolvedValue("router/vendor/other");
+
+	await handler(compactEvent({ reason: "manual" }), ctx);
+
+	expect(ctx.ui.select.mock.calls[0][1]).toEqual([`${FLASH_PROVIDER}/${FLASH_MODEL}`, "router/vendor/other"]);
+	expect(ctx.modelRegistry.find.mock.calls).toEqual([["router", "vendor/other"]]);
+});
+
+test("closing the picker cancels compaction", async () => {
+	const handler = loadHandler();
+	const ctx = ctxFor(async () => assistant("unused"), findFlash(model(FLASH_MODEL)));
+
+	expect(await handler(compactEvent({ reason: "manual" }), ctx)).toEqual({ cancel: true });
+	expect(ctx.modelRegistry.complete).not.toHaveBeenCalled();
+});
+
+test("file lists are appended, merged with the last compaction, and hidden from the model", async () => {
+	const handler = loadHandler();
+	const ctx = ctxFor(async () => assistant("new summary"), findFlash(model(FLASH_MODEL)));
+	const event = compactEvent({
+		branchEntries: [
+			{ type: "compaction", details: { readFiles: ["stale.ts"], modifiedFiles: [] } },
+			{ type: "compaction", fromHook: true, details: { readFiles: ["a.ts", "b.ts"], modifiedFiles: ["c.ts"] } },
+			{ type: "message" },
+		],
+	});
+	event.preparation.previousSummary =
+		"old summary\n\n<read-files>\na.ts\nb.ts\n</read-files>\n\n<modified-files>\nc.ts\n</modified-files>";
+	event.preparation.fileOps = {
+		read: new Set(["c.ts", "d.ts"]),
+		written: new Set(["new.ts"]),
+		edited: new Set(["b.ts"]),
+	};
+
+	const result = (await handler(event, ctx)) as { compaction: { summary: string; details: unknown } };
+
+	expect(result.compaction.details).toEqual({
+		readFiles: ["a.ts", "d.ts"],
+		modifiedFiles: ["b.ts", "c.ts", "new.ts"],
+	});
+	expect(result.compaction.summary).toBe(
+		"new summary\n\n<read-files>\na.ts\nd.ts\n</read-files>\n\n<modified-files>\nb.ts\nc.ts\nnew.ts\n</modified-files>",
+	);
+	const request = JSON.stringify(ctx.modelRegistry.complete.mock.calls[0][1]);
+	expect(request).toContain("old summary");
+	expect(request).not.toContain("<read-files>");
+});
+
+test("native fallback still receives the file lists from the last compaction", async () => {
+	const handler = loadHandler();
+	const ctx = ctxFor(async () => assistant("", "error"), findFlash(model(FLASH_MODEL)));
+	const event = compactEvent({
+		branchEntries: [
+			{ type: "compaction", fromHook: true, details: { readFiles: ["a.ts"], modifiedFiles: ["b.ts"] } },
+		],
+	});
+
+	expect(await handler(event, ctx)).toBeUndefined();
+	expect([...event.preparation.fileOps.read]).toEqual(["a.ts"]);
+	expect([...event.preparation.fileOps.edited]).toEqual(["b.ts"]);
 });
