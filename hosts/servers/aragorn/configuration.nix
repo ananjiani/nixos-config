@@ -301,7 +301,16 @@ let
         exit 1
       fi
 
-      line=$(git ls-remote --exit-code "$REPO" refs/heads/main)
+      # One Codeberg 504 at 04:30 must not cost the whole night.
+      line=
+      for _ in $(seq 1 10); do
+        line=$(git ls-remote --exit-code "$REPO" refs/heads/main) && break
+        sleep 60
+      done
+      if [ -z "$line" ]; then
+        echo "ammars-pc-deploy: could not read main from $REPO" >&2
+        finish failure unknown 1 1
+      fi
       sha="''${line%%[[:space:]]*}"
       echo "$sha" | grep -qxE '[0-9a-f]{40}' || {
         echo "ammars-pc-deploy: invalid main sha: $sha" >&2
