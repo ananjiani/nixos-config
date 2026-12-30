@@ -212,11 +212,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-hkA79Ddx8+MINEh6xHxxRcuIEdhkeQba7Nm/fcc5HYc=",
+            "sha256": "sha256-z3RJd4AgmswvCVn+PRdfrkk8KvyL3dFBewOP7aYeyjY=",
             "type": "url",
-            "url": "https://edge.forgecdn.net/files/10693/853/AtlasLoot-Classic-Forever-1.8.4-291226-16001.zip"
+            "url": "https://edge.forgecdn.net/files/10723/966/AtlasLoot-Classic-Forever-1.8.5-301226-16001.zip"
         },
-        "version": "10693/853/AtlasLoot-Classic-Forever-1.8.4-291226-16001.zip"
+        "version": "10723/966/AtlasLoot-Classic-Forever-1.8.5-301226-16001.zip"
     },
     "wow-auto-potion": {
         "cargoLock": null,
@@ -377,11 +377,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-qbwkuu1v7mnqsSkhT60ujELu+Z86aI9tG6X+I4uvdkI=",
+            "sha256": "sha256-8mmysRMjlvQBemg2fHgXM1gWLDLrxItlZhgPLaukjIA=",
             "type": "url",
-            "url": "https://edge.forgecdn.net/files/10575/194/ForeverQuestLog-0.24.0.zip"
+            "url": "https://edge.forgecdn.net/files/10700/732/ForeverQuestLog-0.25.0.zip"
         },
-        "version": "10575/194/ForeverQuestLog-0.24.0.zip"
+        "version": "10700/732/ForeverQuestLog-0.25.0.zip"
     },
     "wow-itemtree": {
         "cargoLock": null,
