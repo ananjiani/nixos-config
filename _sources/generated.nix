@@ -120,10 +120,10 @@
   };
   wow-atlasloot-forever = {
     pname = "wow-atlasloot-forever";
-    version = "10693/853/AtlasLoot-Classic-Forever-1.8.4-291226-16001.zip";
+    version = "10723/966/AtlasLoot-Classic-Forever-1.8.5-301226-16001.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/10693/853/AtlasLoot-Classic-Forever-1.8.4-291226-16001.zip";
-      sha256 = "sha256-hkA79Ddx8+MINEh6xHxxRcuIEdhkeQba7Nm/fcc5HYc=";
+      url = "https://edge.forgecdn.net/files/10723/966/AtlasLoot-Classic-Forever-1.8.5-301226-16001.zip";
+      sha256 = "sha256-z3RJd4AgmswvCVn+PRdfrkk8KvyL3dFBewOP7aYeyjY=";
     };
   };
   wow-auto-potion = {
@@ -208,10 +208,10 @@
   };
   wow-forever-quest-log = {
     pname = "wow-forever-quest-log";
-    version = "10575/194/ForeverQuestLog-0.24.0.zip";
+    version = "10700/732/ForeverQuestLog-0.25.0.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/10575/194/ForeverQuestLog-0.24.0.zip";
-      sha256 = "sha256-qbwkuu1v7mnqsSkhT60ujELu+Z86aI9tG6X+I4uvdkI=";
+      url = "https://edge.forgecdn.net/files/10700/732/ForeverQuestLog-0.25.0.zip";
+      sha256 = "sha256-8mmysRMjlvQBemg2fHgXM1gWLDLrxItlZhgPLaukjIA=";
     };
   };
   wow-itemtree = {
