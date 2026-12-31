@@ -116,7 +116,8 @@ in
 
           romm = {
             containerConfig = {
-              image = "docker.io/rommapp/romm:latest";
+              # Pinned: majors run one-way database migrations. Back up before a bump.
+              image = "docker.io/rommapp/romm:5.5.2";
               name = "romm";
               networks = [ rommNet ];
               ip = "10.100.1.12";
@@ -132,7 +133,8 @@ in
                 HLTB_API_ENABLED = "true"; # HowLongToBeat — no key needed, free
               };
               volumes = [
-                "/mnt/storage/games/library:/romm/library:ro"
+                # Writable: web uploads create platform folders and ROM files here.
+                "/mnt/storage/games/library:/romm/library"
                 "/var/lib/romm/resources:/romm/resources"
                 "/var/lib/romm/assets:/romm/assets"
                 "/var/lib/romm/config:/romm/config"
