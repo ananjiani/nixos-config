@@ -116,7 +116,8 @@ in
 
           romm = {
             containerConfig = {
-              image = "docker.io/rommapp/romm:latest";
+              # Pinned: majors run one-way database migrations. Back up before a bump.
+              image = "docker.io/rommapp/romm:5.5.2";
               name = "romm";
               networks = [ rommNet ];
               ip = "10.100.1.12";
