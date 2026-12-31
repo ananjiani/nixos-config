@@ -319,6 +319,14 @@
   # .link, so it takes effect when the device appears, not live.
   environment.systemPackages = [ pkgs.ethtool ];
 
+  # The user has no password, so a locked Plasma session cannot be unlocked
+  # locally. Never lock on idle or resume.
+  environment.etc."xdg/kscreenlockerrc".text = ''
+    [Daemon]
+    Autolock=false
+    LockOnResume=false
+  '';
+
   # ── Bootloader ─────────────────────────────────────────────────────
   # GRUB on the removable path, matching hosts/steamdeck.
   #
