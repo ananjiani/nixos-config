@@ -58,6 +58,13 @@
       # Run plugins as 'ammar' so $HOME matches the Steam library and
       # RetroDECK paths.
       user = "ammar";
+      # Decky 3.x cannot load into Steam clients from December 2026 on. Upstream
+      # Jovian already ships 4.0.0; drop this once jovian-fremont does too.
+      package = pkgs.callPackage (import "${inputs.jovian-fremont}/pkgs/decky-loader/generic.nix" {
+        version = "4.0.0";
+        srcHash = "sha256-zsEwAj44ZZSJRuge2xCBYXE5By24YdNJBl2KBSU4UTA=";
+        depsHash = "sha256-MhO7iyLW//51vaGjMIJdqWJRn8FRp3g8ofFQYAsradk=";
+      }) { };
       # Decky runs these to clear a stale CEF debugging socket on Steam restart.
       extraPackages = [
         pkgs.lsof
