@@ -133,7 +133,8 @@ in
                 HLTB_API_ENABLED = "true"; # HowLongToBeat — no key needed, free
               };
               volumes = [
-                "/mnt/storage/games/library:/romm/library:ro"
+                # Writable: web uploads create platform folders and ROM files here.
+                "/mnt/storage/games/library:/romm/library"
                 "/var/lib/romm/resources:/romm/resources"
                 "/var/lib/romm/assets:/romm/assets"
                 "/var/lib/romm/config:/romm/config"
