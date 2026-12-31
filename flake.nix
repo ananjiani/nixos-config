@@ -115,6 +115,7 @@
     # and the flake stops evaluating. That is the trigger to move to released
     # Jovian. Only hosts/steammachine imports it; steamdeck stays on chaotic.
     jovian-fremont.url = "github:duckysocks22/Jovian-NixOS/development";
+    nix-flatpak.url = "github:gmodena/nix-flatpak?ref=v0.8.0";
     nixos-avf = {
       url = "github:nix-community/nixos-avf";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
@@ -424,6 +425,13 @@
             inputs.disko.nixosModules.disko
             # Import dendritic gaming NixOS module
             (if self._modules ? nixos && self._modules.nixos ? gaming then self._modules.nixos.gaming else { })
+            # Import dendritic emulation NixOS module (RetroDECK)
+            (
+              if self._modules ? nixos && self._modules.nixos ? emulation then
+                self._modules.nixos.emulation
+              else
+                { }
+            )
             # Import dendritic gaming HM module (Ludusavi, Syncthing, MangoHUD, etc.)
             (
               if self._modules ? homeManager && self._modules.homeManager ? gaming then

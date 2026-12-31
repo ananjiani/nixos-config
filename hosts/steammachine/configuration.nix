@@ -53,6 +53,17 @@
             config.programs.steam.extraCompatPackages;
       };
     };
+    decky-loader = {
+      enable = true;
+      # Run plugins as 'ammar' so $HOME matches the Steam library and
+      # RetroDECK paths.
+      user = "ammar";
+      # Decky runs these to clear a stale CEF debugging socket on Steam restart.
+      extraPackages = [
+        pkgs.lsof
+        pkgs.gdb
+      ];
+    };
   };
 
   # ── Gaming system services (Steam, gamemode, gamescope) ────────────
@@ -110,6 +121,67 @@
       }
     ];
 
+    services = {
+      # Decky Loader injects its UI through Steam's CEF remote debugging, which
+      # Jovian leaves off. Create the flag file before Steam starts.
+      steam-cef-debug = {
+        description = "Enable Steam CEF debugging for Decky Loader";
+        serviceConfig = {
+          Type = "oneshot";
+          User = config.jovian.steam.user;
+          ExecStart = "/bin/sh -c 'mkdir -p ~/.steam/steam && touch ~/.steam/steam/.cef-enable-remote-debugging'";
+        };
+        wantedBy = [ "multi-user.target" ];
+        before = [ "display-manager.service" ];
+      };
+
+      # Tender: RomM library, downloads and save sync inside Steam. Decky has no
+      # declarative plugin option, so replace the plugin directory on each start.
+      # Copied, not symlinked, because Decky changes plugin ownership. Tender's
+      # own settings and login live outside this directory and are untouched.
+      decky-loader.preStart =
+        let
+          src = pkgs.fetchurl {
+            url = "https://github.com/danielcopper/romm-tender/releases/download/tender-v0.33.1/Tender.zip";
+            hash = "sha256-jhjvDDxrTKcUcgUDGUHagPesvB6tPA1Y6Yt0LKwNx38=";
+          };
+          # Not fetchzip: the archive lists README.md twice, so plain unzip
+          # stops to ask about overwriting. -o answers yes.
+          tender = pkgs.runCommandLocal "decky-tender-0.33.1" { nativeBuildInputs = [ pkgs.unzip ]; } ''
+            unzip -oq ${src}
+            mv romm-tender $out
+          '';
+        in
+        lib.mkAfter ''
+          plugins=${config.jovian.decky-loader.stateDir}/plugins
+          mkdir -p "$plugins"
+          rm -rf "$plugins/romm-tender"
+          cp -r ${tender} "$plugins/romm-tender"
+          chmod -R u+w "$plugins/romm-tender"
+          chown -R ${config.jovian.decky-loader.user}: "$plugins"
+        '';
+
+      # This host is wired and never needs WiFi, and its radio shares an antenna
+      # with Bluetooth. NetworkManager scans for networks even while
+      # disconnected, and that 2.4 GHz traffic competes with the controller link.
+      #
+      # Measured here: dropping the radio took Bluetooth packet loss on a Pro
+      # Controller from ~3.2 to ~1.5 dropped IMU reports per minute, and cut the
+      # report gap from 15 ms to 11 ms.
+      #
+      # The ceiling is neighbour congestion — several access points at signal
+      # 90-95 on 2.4 GHz — and no setting here changes that.
+      wifi-radio-off = {
+        description = "Keep the WiFi radio off (Bluetooth shares its antenna)";
+        wantedBy = [ "multi-user.target" ];
+        after = [ "NetworkManager.service" ];
+        serviceConfig = {
+          Type = "oneshot";
+          ExecStart = "${lib.getBin pkgs.util-linux}/bin/rfkill block wifi";
+        };
+      };
+    };
+
     # drkonqi ships drkonqi-coredump-processor@.service with
     # `WantedBy=systemd-coredump@.service`, so every crash pulls it in. It
     # expects a KDE Plasma session socket to report to, but Gaming Mode is a
@@ -122,25 +194,6 @@
     # be used; suppressedSystemUnits is the declarative equivalent.
     suppressedSystemUnits = [ "drkonqi-coredump-processor@.service" ];
 
-    # This host is wired and never needs WiFi, and its radio shares an antenna
-    # with Bluetooth. NetworkManager scans for networks even while
-    # disconnected, and that 2.4 GHz traffic competes with the controller link.
-    #
-    # Measured here: dropping the radio took Bluetooth packet loss on a Pro
-    # Controller from ~3.2 to ~1.5 dropped IMU reports per minute, and cut the
-    # report gap from 15 ms to 11 ms.
-    #
-    # The ceiling is neighbour congestion — several access points at signal
-    # 90-95 on 2.4 GHz — and no setting here changes that.
-    services.wifi-radio-off = {
-      description = "Keep the WiFi radio off (Bluetooth shares its antenna)";
-      wantedBy = [ "multi-user.target" ];
-      after = [ "NetworkManager.service" ];
-      serviceConfig = {
-        Type = "oneshot";
-        ExecStart = "${lib.getBin pkgs.util-linux}/bin/rfkill block wifi";
-      };
-    };
   };
 
   # ── KDE Plasma 6 for Desktop Mode ──────────────────────────────────
