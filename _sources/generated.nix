@@ -120,18 +120,18 @@
   };
   wow-atlasloot-forever = {
     pname = "wow-atlasloot-forever";
-    version = "10723/966/AtlasLoot-Classic-Forever-1.8.5-301226-16001.zip";
+    version = "10754/414/AtlasLoot-Classic-Forever-1.8.6-311226-16001.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/10723/966/AtlasLoot-Classic-Forever-1.8.5-301226-16001.zip";
-      sha256 = "sha256-z3RJd4AgmswvCVn+PRdfrkk8KvyL3dFBewOP7aYeyjY=";
+      url = "https://edge.forgecdn.net/files/10754/414/AtlasLoot-Classic-Forever-1.8.6-311226-16001.zip";
+      sha256 = "sha256-A2p8xyVwsQb7ofCvBGIkfQGMN4g5iM2N0rSUSthUE6o=";
     };
   };
   wow-auto-potion = {
     pname = "wow-auto-potion";
-    version = "10643/39/AutoPotion-4.2.5.zip";
+    version = "10738/140/AutoPotion-4.3.0.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/10643/39/AutoPotion-4.2.5.zip";
-      sha256 = "sha256-xQLQMvIKOiIYNKsgQGYMY90Fnkz4HTYkQcHLAej4vnM=";
+      url = "https://edge.forgecdn.net/files/10738/140/AutoPotion-4.3.0.zip";
+      sha256 = "sha256-76NKPUmo+GLb4FnNi2mQUoya5T85OauTXz8lIVd7+ks=";
     };
   };
   wow-bartender4 = {
@@ -144,10 +144,10 @@
   };
   wow-better-personal-resource-display = {
     pname = "wow-better-personal-resource-display";
-    version = "10559/777/BetterPersonalResourceDisplay-v2.9.1.zip";
+    version = "10733/590/BetterPersonalResourceDisplay-v2.9.2.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/10559/777/BetterPersonalResourceDisplay-v2.9.1.zip";
-      sha256 = "sha256-k3M1P1osoMmaNd6uxgtPEaE9bI4mURiW1TDqRf5Ue3k=";
+      url = "https://edge.forgecdn.net/files/10733/590/BetterPersonalResourceDisplay-v2.9.2.zip";
+      sha256 = "sha256-7jSF9wx/W9HgzMi7uTNP1LsfnmjykoMSkcNIBLNG9LA=";
     };
   };
   wow-blizzmove = {
@@ -160,26 +160,26 @@
   };
   wow-cooldown-manager-centered = {
     pname = "wow-cooldown-manager-centered";
-    version = "10691/898/CooldownManagerCentered-v6.1.2.zip";
+    version = "10733/580/CooldownManagerCentered-v6.1.3.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/10691/898/CooldownManagerCentered-v6.1.2.zip";
-      sha256 = "sha256-tCgZyPDOQYgQgf23lHVEECPJ7vca+Rk8t0xqOvQ50ko=";
+      url = "https://edge.forgecdn.net/files/10733/580/CooldownManagerCentered-v6.1.3.zip";
+      sha256 = "sha256-fn3uv4D3eDD0Oq5DuSVyBb4dJTumITCB7n0VZyKLk3k=";
     };
   };
   wow-details = {
     pname = "wow-details";
-    version = "10187/926/Details-Details.20261210.15472.172.zip";
+    version = "10737/354/Details-Detals.20261230.15473.172.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/10187/926/Details-Details.20261210.15472.172.zip";
-      sha256 = "sha256-IZYZc2mwFIhKRu7J9nK/pZhm3zZmYgBxR+2abA6yz/M=";
+      url = "https://edge.forgecdn.net/files/10737/354/Details-Detals.20261230.15473.172.zip";
+      sha256 = "sha256-Tx1zs/HhCFVw0MjuL0TsAnqw08KA6rtRcOPqy10zEEc=";
     };
   };
   wow-dialogueui = {
     pname = "wow-dialogueui";
-    version = "10500/427/DialogueUI-1.0.7-e.zip";
+    version = "10739/666/DialogueUI-1.0.7-f.zip";
     src = fetchurl {
-      url = "https://edge.forgecdn.net/files/10500/427/DialogueUI-1.0.7-e.zip";
-      sha256 = "sha256-XMlKgyXGYqrvVhA8P43IfAi/p244K8rly18UIHSnJ1s=";
+      url = "https://edge.forgecdn.net/files/10739/666/DialogueUI-1.0.7-f.zip";
+      sha256 = "sha256-MvT3pzqXQ92GFl/j5QJ79CEXlkRgadYXFoRMtZOqQPM=";
     };
   };
   wow-dungeon-journal = {
