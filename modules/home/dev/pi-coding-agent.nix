@@ -744,6 +744,8 @@ let
       "npm:pi-sense"
       "npm:@llblab/pi-telegram@0.39.3"
       "npm:@aliou/pi-processes@0.12.0"
+      "npm:pi-x-search@0.1.1"
+      "npm:@clement_chsn/pi-video@0.1.0"
     ]
     ++ lib.optionals cfg.computerUse.enable [ piComputerUseRoot ];
     extensions = [
@@ -1192,6 +1194,10 @@ in
         # Paren checker for Emacs Lisp the agent writes. See the comment
         # on the derivation above and skills/elisp/SKILL.md.
         agent-lisp-paren-aid
+
+        # pi-video downloads videos and captions with it (ffmpeg comes from
+        # terminal/core.nix).
+        pkgs.yt-dlp
       ]
       ++ lib.optionals (cfg.computerUse.enable && cfg.computerUse.wayland) [
         # cua-driver 0.9.0 types via wtype on native Wayland.
