@@ -278,6 +278,21 @@
         },
         "version": "9966/387/BlizzMove-v3.8.9.zip"
     },
+    "wow-console-port": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "wow-console-port",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-dTW8XWpjBfJ/S+YExU0QYAHsQPRJQHfk+2Hx1JS8fug=",
+            "type": "url",
+            "url": "https://edge.forgecdn.net/files/10160/358/ConsolePort-3.3.22.zip"
+        },
+        "version": "10160/358/ConsolePort-3.3.22.zip"
+    },
     "wow-cooldown-manager-centered": {
         "cargoLock": null,
         "date": null,

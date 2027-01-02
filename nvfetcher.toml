@@ -72,6 +72,10 @@ fetch.url = "https://github.com/Questie/Questie/releases/download/bundle%2F$ver/
 src.cmd = "scripts/cf-forever-latest bartender4"
 fetch.url = "https://edge.forgecdn.net/files/$ver"
 
+[wow-console-port]
+src.cmd = "scripts/cf-forever-latest console-port"
+fetch.url = "https://edge.forgecdn.net/files/$ver"
+
 [wow-details]
 src.cmd = "scripts/cf-forever-latest details"
 fetch.url = "https://edge.forgecdn.net/files/$ver"

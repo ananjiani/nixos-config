@@ -727,6 +727,17 @@
             );
           in
           pkgs.runCommand "wow-addons-tests" { } ''
+            PATH=${
+              pkgs.lib.makeBinPath (
+                with pkgs;
+                [
+                  git
+                  procps
+                  util-linux
+                ]
+              )
+            }:$PATH bash ${./pkgs/wow-wtf-sync/test.sh} ${./pkgs/wow-wtf-sync/wow-wtf-sync.sh}
+            ${pkgs.python3}/bin/python3 ${./pkgs/wow-wtf-sync/test_addons.py} ${./pkgs/wow-wtf-sync/addons.py}
             ${pkgs.python3}/bin/python3 ${./pkgs/wow-addons/test.py} ${./scripts/cf-forever-latest} ${./pkgs/wow-addons/unpack.py}
             ${pkgs.python3}/bin/python3 ${./pkgs/lightforge/set-config.py} --self-test
             ${pkgs.lua5_1}/bin/luac -p ${syndicator}/Syndicator/Search/CheckItem.lua

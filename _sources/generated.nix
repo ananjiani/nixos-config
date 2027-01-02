@@ -158,6 +158,14 @@
       sha256 = "sha256-n5vMsAXfG4o3cXjnLyuy1p1nNoyJK7Rv8onZm2qVSXA=";
     };
   };
+  wow-console-port = {
+    pname = "wow-console-port";
+    version = "10160/358/ConsolePort-3.3.22.zip";
+    src = fetchurl {
+      url = "https://edge.forgecdn.net/files/10160/358/ConsolePort-3.3.22.zip";
+      sha256 = "sha256-dTW8XWpjBfJ/S+YExU0QYAHsQPRJQHfk+2Hx1JS8fug=";
+    };
+  };
   wow-cooldown-manager-centered = {
     pname = "wow-cooldown-manager-centered";
     version = "10691/898/CooldownManagerCentered-v6.1.2.zip";
