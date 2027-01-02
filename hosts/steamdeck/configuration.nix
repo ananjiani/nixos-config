@@ -127,13 +127,13 @@
 
     # The Decky LSFG-VK plugin handles config + launch script. Use the
     # nixpkgs-built layer so library paths resolve correctly on NixOS.
-    lsfg-vk
+    pkgs-stable.lsfg-vk # 1.x: the installed Decky plugin writes v1 config, which 2.x rejects
   ];
 
   # Ensure the layer JSON is discoverable inside Proton (Steam Runtime).
   # /etc/vulkan/implicit_layer.d is always checked regardless of XDG vars.
   environment.etc."vulkan/implicit_layer.d/VkLayer_LS_frame_generation.json".source =
-    "${pkgs.lsfg-vk}/share/vulkan/implicit_layer.d/VkLayer_LS_frame_generation.json";
+    "${pkgs-stable.lsfg-vk}/share/vulkan/implicit_layer.d/VkLayer_LS_frame_generation.json";
 
   # Replace plugin-installed layer files with symlinks to the nixpkgs-built
   # lsfg-vk.  The nixpkgs binary is compiled for NixOS with correct RUNPATH,
@@ -142,8 +142,8 @@
   systemd.services.decky-loader.preStart = lib.mkAfter ''
     mkdir -p /home/ammar/.local/lib
     mkdir -p /home/ammar/.local/share/vulkan/implicit_layer.d
-    ln -sf ${pkgs.lsfg-vk}/lib/liblsfg-vk.so /home/ammar/.local/lib/liblsfg-vk.so
-    ln -sf ${pkgs.lsfg-vk}/share/vulkan/implicit_layer.d/VkLayer_LS_frame_generation.json /home/ammar/.local/share/vulkan/implicit_layer.d/VkLayer_LS_frame_generation.json
+    ln -sf ${pkgs-stable.lsfg-vk}/lib/liblsfg-vk.so /home/ammar/.local/lib/liblsfg-vk.so
+    ln -sf ${pkgs-stable.lsfg-vk}/share/vulkan/implicit_layer.d/VkLayer_LS_frame_generation.json /home/ammar/.local/share/vulkan/implicit_layer.d/VkLayer_LS_frame_generation.json
 
     # Buddy 1.9.2 reports Unknown because current Steam logs no longer contain
     # its SP Desktop_/SP BPM_ markers. Keep MoonDeck's user check, but do not
