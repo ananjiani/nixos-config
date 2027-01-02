@@ -550,6 +550,86 @@ _:
       wowRuntimeEnv = lib.optionalAttrs (cfg.wowForever.enable && cfg.wowForever.steamRuntime != null) {
         STEAM_RUNTIME_ENTRY_POINT = cfg.wowForever.steamRuntime;
       };
+
+      # single_queue: vkd3d's async compute queues stall on this amdgpu ("Fence fallback timer expired on ring comp_1.x"), hitching the game.
+      wowExec =
+        cmd:
+        "env VKD3D_CONFIG=single_queue ${lib.optionalString cfg.wowForever.mullvadExclude "/run/wrappers/bin/mullvad-exclude "}${lib.getExe wowSynced} ${cmd}";
+
+      # Saves, pulls and pushes WTF/Account; see the script for why not nix-warcraft's.
+      wowWtfSync = pkgs.writeShellApplication {
+        name = "wow-wtf-sync";
+        runtimeInputs = with pkgs; [
+          coreutils
+          findutils
+          git
+          libnotify
+          openssh
+          procps
+          util-linux
+        ];
+        text = ''
+          export WTF_DIR=${lib.escapeShellArg config.programs.wow.versions.forever.wtfDir}
+          export WTF_BRANCH=main
+          export WTF_LOCAL_FILES=${lib.escapeShellArg (lib.concatLines cfg.wowForever.localWtfFiles)}
+          export GIT_SSH_COMMAND="ssh -o BatchMode=yes -o ConnectTimeout=10"
+        ''
+        + builtins.readFile ../../pkgs/wow-wtf-sync/wow-wtf-sync.sh;
+      };
+
+      # Keeps the addons Lightforge installed the same on every host; see the script.
+      wowAddonSync = pkgs.writeShellApplication {
+        name = "wow-addon-sync";
+        runtimeInputs = [
+          lightforge
+          pkgs.procps
+          pkgs.python3
+        ];
+        text = ''
+          export WTF_DIR=${lib.escapeShellArg config.programs.wow.versions.forever.wtfDir}
+          exec python3 ${../../pkgs/wow-wtf-sync/addons.py} "$@"
+        '';
+      };
+
+      # Sync before a launcher opens. Through systemd, so Steam's library paths do not
+      # reach git and only one sync runs. A slow or failed sync never blocks the game, but
+      # files being changed right now do. The background sleep keeps that lock until the
+      # launcher is up and the sync can see it running.
+      wowSynced = pkgs.writeShellScriptBin "wow-synced" ''
+        (
+          unset LD_LIBRARY_PATH LD_PRELOAD
+          ${pkgs.coreutils}/bin/timeout 60 ${pkgs.systemd}/bin/systemctl --user start wow-wtf-pull.service
+          git=${lib.escapeShellArg config.programs.wow.versions.forever.wtfDir}/.git
+          if [ -d "$git" ]; then
+            exec 8>"$git/wow-write.lock"
+            ${pkgs.util-linux}/bin/flock -s 8
+            ${lib.getExe wowAddonSync} settle 8>&-
+            ${pkgs.coreutils}/bin/sleep 120 >/dev/null 2>&1 &
+          fi
+        ) || true
+        exec "$@"
+      '';
+
+      # Sync once WoW has closed, and ask for gamemode while it runs.
+      wowWtfWatcher = pkgs.writeShellApplication {
+        name = "wow-wtf-watcher";
+        runtimeInputs = with pkgs; [
+          coreutils
+          gamemode
+          procps
+          systemd
+        ];
+        text = ''
+          while :; do
+            until pid=$(pgrep -o -f '[Ww]ow\.exe'); do sleep 10; done
+            gamemoded --request="$pid" || true
+            while pgrep -f '[Ww]ow\.exe' >/dev/null; do sleep 10; done
+            # Let WoW finish writing its settings.
+            sleep 30
+            systemctl --user start wow-wtf-pull.service || true
+          done
+        '';
+      };
     in
     {
       imports = [ inputs.nix-warcraft.homeManagerModules.default ];
@@ -640,6 +720,21 @@ _:
             default = null;
             description = "SteamLinuxRuntime_4 _v2-entry-point, when it is not in the default Steam library";
           };
+          mullvadExclude = lib.mkOption {
+            type = lib.types.bool;
+            default = true;
+            description = "Start the launchers through mullvad-exclude. Turn off on hosts without Mullvad, which lack that wrapper";
+          };
+          excludeAddons = lib.mkOption {
+            type = lib.types.listOf lib.types.str;
+            default = [ "wow-console-port" ];
+            description = "nvfetcher addon sources to leave off this host";
+          };
+          localWtfFiles = lib.mkOption {
+            type = lib.types.listOf lib.types.str;
+            default = [ ];
+            description = "Git globs under WTF that stay on this host: never uploaded, never replaced by the sync";
+          };
         };
 
         tlopo = {
@@ -667,6 +762,14 @@ _:
             ''
           );
 
+          # nix-warcraft's layout switcher only declares Retail; Forever skips it as out of date.
+          activation.wowLayoutForever = lib.mkIf cfg.wowForever.enable (
+            lib.hm.dag.entryAfter [ "wowAddons" ] ''
+              $DRY_RUN_CMD sed -i 's/^## Interface: .*/## Interface: 120100, 16001/' \
+                "${config.programs.wow.versions.forever.addonDir}/HMUILayout/HMUILayout.toc"
+            ''
+          );
+
           sessionVariables = {
             DXVK_HDR = "1";
             WINE_LARGE_ADDRESS_AWARE = "1";
@@ -681,9 +784,9 @@ _:
               "wow-battlenet"
               "wow-battlenet-install"
               "wow-forever"
-            ] (cmd: "env VKD3D_CONFIG=single_queue /run/wrappers/bin/mullvad-exclude ${cmd}")
+            ] wowExec
             // {
-              lightforge-gui = "env VKD3D_CONFIG=single_queue /run/wrappers/bin/mullvad-exclude lightforge-with-tsm";
+              lightforge-gui = wowExec "lightforge-with-tsm";
             }
           );
 
@@ -715,6 +818,8 @@ _:
             ++ lib.optionals cfg.wowForever.enable [
               lightforge
               lightforgeWithTsm
+              wowWtfSync
+              wowAddonSync
               tsmApp
             ]
             ++ lib.optionals cfg.octowow.enable [
@@ -728,16 +833,15 @@ _:
             ];
         };
 
-        # single_queue: vkd3d's async compute queues stall on this amdgpu ("Fence fallback timer expired on ring comp_1.x"), hitching the game.
         xdg.desktopEntries = lib.mkIf cfg.wowForever.enable {
-          bnet.exec = lib.mkForce "env VKD3D_CONFIG=single_queue /run/wrappers/bin/mullvad-exclude wow-battlenet --disable-gpu";
-          wow-forever.exec = lib.mkForce "env VKD3D_CONFIG=single_queue /run/wrappers/bin/mullvad-exclude wow-forever";
+          bnet.exec = lib.mkForce (wowExec "wow-battlenet --disable-gpu");
+          wow-forever.exec = lib.mkForce (wowExec "wow-forever");
           # Same id as the package's entry, so this one shadows it. The game inherits
           # Lightforge's environment, Mullvad exclusion included.
           "pro.tuxcore.Lightforge" = {
             name = "Lightforge";
             genericName = "Battle.net Games Launcher";
-            exec = "env VKD3D_CONFIG=single_queue /run/wrappers/bin/mullvad-exclude lightforge-with-tsm";
+            exec = wowExec "lightforge-with-tsm";
             icon = "pro.tuxcore.Lightforge";
             categories = [ "Game" ];
             settings.StartupWMClass = "pro.tuxcore.Lightforge";
@@ -777,16 +881,40 @@ _:
               gitDir = "${cfg.wowForever.prefixPath}/pfx/drive_c/Program Files (x86)/World of Warcraft/_forever_/WTF/.git";
             in
             {
-              services.wow-wtf-writable = {
-                Unit.Description = "Keep the WoW WTF git repo writable for Battle.net";
-                Service = {
-                  Type = "oneshot";
-                  ExecStart = "${pkgs.writeShellScript "wow-wtf-writable" ''
-                    [ -d "${gitDir}" ] && ${pkgs.coreutils}/bin/chmod -R u+w "${gitDir}"
-                    exit 0
-                  ''}";
+              services = {
+                # Each host's WTF is a hand-made clone of github.com/ananjiani/wow-wtf.
+                wow-wtf-pull = {
+                  Unit.Description = "Sync WoW settings and addons between hosts";
+                  Service = {
+                    Type = "oneshot";
+                    ExecStartPre = "-${lib.getExe wowAddonSync} record";
+                    ExecStart = lib.getExe wowWtfSync;
+                    ExecStartPost = "-${lib.getExe wowAddonSync} apply";
+                    # Long enough for a new host to install every addon.
+                    TimeoutStartSec = "30min";
+                  };
+                  Install.WantedBy = [ "default.target" ];
                 };
-                Install.WantedBy = [ "default.target" ];
+                wow-wtf-watcher = {
+                  Unit.Description = "Sync WoW settings after the game closes";
+                  Service = {
+                    ExecStart = lib.getExe wowWtfWatcher;
+                    Restart = "on-failure";
+                    RestartSec = 30;
+                  };
+                  Install.WantedBy = [ "default.target" ];
+                };
+                wow-wtf-writable = {
+                  Unit.Description = "Keep the WoW WTF git repo writable for Battle.net";
+                  Service = {
+                    Type = "oneshot";
+                    ExecStart = "${pkgs.writeShellScript "wow-wtf-writable" ''
+                      [ -d "${gitDir}" ] && ${pkgs.coreutils}/bin/chmod -R u+w "${gitDir}"
+                      exit 0
+                    ''}";
+                  };
+                  Install.WantedBy = [ "default.target" ];
+                };
               };
               paths.wow-wtf-writable = {
                 Unit.Description = "Watch the WoW WTF git repo for new read-only objects";
@@ -835,15 +963,8 @@ _:
             enable = true;
             # Defaults read osConfig and nix-warcraft's own inputs, which standalone HM lacks.
             protonPackage = wowProton.steamcompattool;
-            uiLayoutName = "16:9";
+            uiLayoutName = lib.mkDefault "16:9";
             prefixDir = cfg.wowForever.prefixPath;
-            # Back up WTF/Account to git after the game exits. The repo was seeded by hand:
-            # nix-warcraft would init it as SHA-256, which GitHub rejects.
-            wtfSync = {
-              enable = true;
-              remoteUrl = "git@github.com:ananjiani/wow-wtf.git";
-              branch = "main";
-            };
             # Upstream hardcodes these to the default prefix instead of following prefixDir.
             versions.forever = {
               addonDir = "${cfg.wowForever.prefixPath}/pfx/drive_c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns";
@@ -865,7 +986,10 @@ _:
                   whats-training
                 ])
                 ++ [ syndicator ]
-                ++ (import ../../pkgs/wow-addons { inherit pkgs sources; })
+                ++ (import ../../pkgs/wow-addons {
+                  inherit pkgs;
+                  sources = lib.removeAttrs sources cfg.wowForever.excludeAddons;
+                })
                 ++ [ (pkgs.runCommand "wow-local-addons" { } "cp -r ${./wow-addons} $out") ];
             };
           };

@@ -510,6 +510,8 @@ in
   };
 
   programs = {
+    # Edit Mode layout picked at login; the Deck has its own.
+    wow.uiLayoutName = "Sane Default 32:9";
     herdr-hud = {
       enable = true;
       keybind = "Mod+Alt+H";
